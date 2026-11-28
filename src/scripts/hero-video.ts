@@ -29,8 +29,11 @@ void main() {
   gl_FragColor = vec4(min(c, vec3(a)), a);
 }`;
 
-/** Se o vídeo não começar a tocar nesse tempo (após entrar na tela), mostra a foto e desiste. */
-const START_TIMEOUT = 5000;
+/**
+ * Tempo máximo para baixar o vídeo. Na conexão do celular ele pode demorar alguns segundos:
+ * enquanto isso fica o pôster (1º quadro). Só desiste (e mostra a foto final) se passar disso.
+ */
+const LOAD_TIMEOUT = 25000;
 
 type State = 'loading' | 'playing' | 'done' | 'fallback';
 
@@ -51,6 +54,7 @@ export function initHeroVideo(stage: HTMLElement, root: HTMLElement) {
     video?.load();
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
     gl = null;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
   }
   function finish(s: 'done' | 'fallback') {
     if (dead) return;
@@ -87,7 +91,7 @@ export function initHeroVideo(stage: HTMLElement, root: HTMLElement) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
   let started = false;
-  let timeout = 0;
+  let blobUrl = '';
 
   function draw() {
     if (!gl || video!.readyState < 2) return;
@@ -105,7 +109,6 @@ export function initHeroVideo(stage: HTMLElement, root: HTMLElement) {
 
     if (!started) {
       started = true;
-      window.clearTimeout(timeout);
       setState('playing');
     }
   }
@@ -129,29 +132,104 @@ export function initHeroVideo(stage: HTMLElement, root: HTMLElement) {
   video.muted = true;
   video.playsInline = true;
   video.preload = 'auto';
-  video.src = src;
 
-  // Já baixa o vídeo, mas só dispara a animação quando o palco estiver visível.
-  // Até lá aparece o pôster (1º quadro).
-  const start = () => {
-    timeout = window.setTimeout(() => {
-      if (!started) fail();
-    }, START_TIMEOUT);
-    video.play().then(loop).catch(fail);
+  // 1) Baixa o vídeo inteiro antes de tocar: assim a animação roda lisa, sem engasgar no meio
+  //    esperando rede. 2) Só toca quando o palco aparece na tela. Até lá fica o pôster (1º quadro).
+  let loaded = false;
+  let visible = false;
+  let waitingGesture = false;
+
+  const loadTimer = window.setTimeout(() => {
+    if (!loaded) fail();
+  }, LOAD_TIMEOUT);
+
+  const onReady = () => {
+    if (dead || loaded) return;
+    loaded = true;
+    window.clearTimeout(loadTimer);
+    maybePlay();
   };
+
+  // Espera o navegador ter quadros prontos. Ouve vários eventos e confere readyState
+  // porque alguns navegadores pulam eventos quando o arquivo já está todo na memória.
+  const whenReady = (minState: number, events: string[]) => {
+    const check = () => {
+      if (video.readyState >= minState) {
+        events.forEach((ev) => video.removeEventListener(ev, check));
+        onReady();
+      }
+    };
+    events.forEach((ev) => video.addEventListener(ev, check));
+    check();
+  };
+
+  const useStream = () => {
+    if (dead) return;
+    video.src = src;
+    whenReady(4, ['canplaythrough', 'progress']);
+  };
+
+  if ('fetch' in window && 'URL' in window && 'createObjectURL' in URL) {
+    fetch(src)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((blob) => {
+        if (dead) return;
+        blobUrl = URL.createObjectURL(blob);
+        video.src = blobUrl;
+        whenReady(3, ['loadeddata', 'canplay', 'canplaythrough']);
+      })
+      .catch(useStream);
+  } else {
+    useStream();
+  }
+
+  // Alguns celulares (ex.: iPhone em modo de economia de bateria) bloqueiam o autoplay.
+  // Nesse caso o 1º quadro continua na tela e a animação começa no primeiro toque.
+  const onGesture = () => {
+    if (!waitingGesture) return;
+    waitingGesture = false;
+    removeGesture();
+    play();
+  };
+  const gestureEvents = ['pointerdown', 'touchend', 'keydown'] as const;
+  const removeGesture = () => gestureEvents.forEach((ev) => window.removeEventListener(ev, onGesture));
+
+  function play() {
+    if (dead) return;
+    video!.play().then(loop, (err: DOMException) => {
+      if (dead) return;
+      if (err && err.name === 'NotAllowedError') {
+        waitingGesture = true;
+        gestureEvents.forEach((ev) => window.addEventListener(ev, onGesture, { passive: true }));
+      } else {
+        fail();
+      }
+    });
+  }
+
+  function maybePlay() {
+    if (dead || !loaded || !visible || started || waitingGesture) return;
+    if (document.visibilityState === 'hidden') {
+      document.addEventListener('visibilitychange', maybePlay, { once: true });
+      return;
+    }
+    play();
+  }
+
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
-          if (!dead) start();
+          visible = true;
+          maybePlay();
         }
       },
-      { threshold: 0.35 },
+      { threshold: 0.25 },
     );
     io.observe(stage);
   } else {
-    start();
+    visible = true;
   }
 }
 

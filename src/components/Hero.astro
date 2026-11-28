@@ -51,7 +51,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <!--
       Decide antes de pintar o palco se o vídeo de abertura roda (sem movimento reduzido,
       sem economia de dados, com WebGL). Sem isso, aparece direto o quadro final (foto).
-      Se o script principal não assumir em 4 s, volta para a foto: ela nunca fica escondida.
+      Se o script principal não assumir em 10 s, volta para a foto: ela nunca fica escondida.
     -->
     <script is:inline>
       (function () {
@@ -65,7 +65,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           setTimeout(function () {
             var s = document.querySelector('.hero__stage');
             if (s && !s.dataset.video) d.classList.remove('hero-video');
-          }, 4000);
+          }, 10000);
         } catch (e) {}
       })();
     </script>
@@ -501,73 +501,184 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   @media (max-width: 960px) {
     .hero {
       min-height: 0;
-      padding-top: clamp(5.75rem, 4.75rem + 4vw, 8rem);
+      padding-top: clamp(5.5rem, 4.75rem + 4vw, 8rem);
+      padding-bottom: 3.5rem;
+      text-align: center;
     }
-    /* No celular: título → foto → texto e botões (o produto aparece logo de cara). */
+    /* Fundo: o brilho fica atrás do copo; a forma giratória some (no celular parecia um recorte). */
+    .hero__blob {
+      display: none;
+    }
+    .hero__glow--a {
+      width: 130vw;
+      height: 130vw;
+      max-width: none;
+      max-height: none;
+      right: -15vw;
+      top: 16%;
+      background: rgb(160 100 207 / 0.3);
+    }
+    .hero__glow--b {
+      width: 70vw;
+      height: 70vw;
+      left: -20vw;
+      bottom: 0;
+    }
+    /* No celular, tudo centralizado: selo → título → copo → texto → botões → garantias. */
     .hero__grid {
       grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
       gap: 0;
     }
     .hero__copy {
       display: contents;
     }
+    /* Texto sempre na frente: os respingos da explosão passam por trás do título. */
     .hero__copy > * {
       position: relative;
-      z-index: 2;
+      z-index: 4;
     }
+    .eyebrow {
+      font-size: 0.72rem;
+    }
+    .eyebrow::after {
+      content: '';
+      width: 28px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+    .hero__title {
+      margin-top: 1rem;
+      max-width: 13ch;
+    }
+
+    /*
+     * Palco: aqui o quadro do vídeo (9:16) fica no fluxo, então o palco tem a altura real
+     * do copo e nada sobra cortado nem invade o texto. A parte de cima do quadro é vazia:
+     * a margem negativa a encaixa logo abaixo do título.
+     */
     .hero__stage {
       order: 1;
-      width: min(100%, 440px);
-      margin-top: 1.5rem;
-      /* O quadro do vídeo passa da base do palco (poça de açaí): reserva esse espaço. */
-      margin-bottom: 18%;
+      aspect-ratio: auto;
+      z-index: 1;
+      width: min(80vw, 360px);
+      margin-top: 0.5rem;
     }
     .layer--cup {
-      width: 78%;
-      left: 11%;
-      top: -12%;
+      position: relative;
+      width: 100%;
+      left: 0;
+      top: auto;
+      margin-top: -14%;
+      margin-bottom: -8%;
     }
+    /* Esmaece as laterais e a base do quadro (a poça de açaí tinha cantos retos no celular). */
+    .hero-media {
+      -webkit-mask-image:
+        linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+        linear-gradient(to bottom, #000 88%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+        linear-gradient(to bottom, #000 88%, transparent);
+      mask-composite: intersect;
+    }
+    .hero__ring {
+      inset: auto;
+      left: -6%;
+      width: 112%;
+      aspect-ratio: 1;
+      top: 14%;
+    }
+    .bit--leaf1 {
+      width: 16%;
+      left: -9%;
+      top: 34%;
+    }
+    .bit--leaf2 {
+      width: 14%;
+      right: -8%;
+      top: 4%;
+    }
+    .bit--berries {
+      width: 12%;
+      right: -7%;
+      bottom: 34%;
+    }
+    .bit--berry1 {
+      width: 6%;
+      left: 4%;
+      top: 8%;
+    }
+    .bit--berry2 {
+      right: 6%;
+      top: 0;
+    }
+    .bit--straw {
+      width: 9%;
+      left: -2%;
+      right: auto;
+      bottom: 22%;
+    }
+    /* O selo flutuante disputava espaço com o título e o copo; no celular ele sai. */
+    .layer--chip {
+      display: none;
+    }
+
     .hero__lead,
     .hero__ctas,
     .hero__trust {
       order: 2;
     }
     .hero__lead {
-      margin-top: 1.25rem;
+      margin-top: 1.5rem;
+      max-width: 30rem;
     }
     .hero__ctas {
-      margin-top: 1.5rem;
+      justify-content: center;
+      margin-top: 1.75rem;
     }
     .hero__trust {
+      justify-content: center;
       margin-top: 1.5rem;
     }
     .hero__scroll {
       display: none;
     }
-    /* No celular o selo vai para o espaço livre acima do copo (não cobre a logo). */
-    .layer--chip {
-      right: -2%;
-      top: 0;
-      bottom: auto;
-    }
   }
   @media (max-width: 520px) {
-    .hero__stage {
-      width: min(86%, 320px);
+    .hero__title {
+      font-size: clamp(2.6rem, 12.5vw, 3.6rem);
     }
     .hero__lead {
-      font-size: 1.02rem;
+      font-size: 1rem;
     }
     .hero__ctas {
       display: grid;
       grid-template-columns: 1fr;
       gap: 0.7rem;
+      width: 100%;
+      max-width: 360px;
     }
     .hero__ctas .btn {
       width: 100%;
+      justify-content: center;
     }
-    .hero-chip {
-      font-size: 0.8rem;
+    .hero__trust {
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+    .hero__trust li {
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    }
+    .hero__trust :global(svg) {
+      width: 16px;
+      height: 16px;
     }
   }
 
