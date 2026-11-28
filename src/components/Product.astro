@@ -1,0 +1,345 @@
+---
+import { site } from '../data/site';
+import { Picture } from 'astro:assets';
+import maoCopo from '../assets/fotos/mao-copo-acai-logo.webp';
+import Decor from './Decor.astro';
+import Icon from './Icon.astro';
+
+// Apenas atributos declarados pela própria marca (Instagram e Linktree oficiais).
+const left = [
+  {
+    n: '01',
+    icon: 'drop',
+    title: 'Alta concentração de fruto',
+    text: 'Mais fruto em cada colherada. É isso que dá corpo, cor intensa e o sabor de açaí de verdade.',
+  },
+  {
+    n: '02',
+    icon: 'shield',
+    title: 'Controle rigoroso de qualidade',
+    text: 'Um cuidado constante para que cada pote chegue até você no mesmo padrão: cremoso e consistente.',
+  },
+] as const;
+const right = [
+  {
+    n: '03',
+    icon: 'leaf',
+    title: 'Origem comprovada',
+    text: 'Sabemos de onde vem o nosso açaí, e é por isso que você pode pedir com confiança.',
+  },
+  {
+    n: '04',
+    icon: 'sparkle',
+    title: 'Sabor original preservado',
+    text: 'Cremoso, nutritivo e verdadeiro: o gosto do açaí como ele é, sem disfarces.',
+  },
+] as const;
+---
+
+<section id="acai" class="section product theme-dark grain" aria-labelledby="acai-title">
+  <div class="container">
+    <header class="product__head">
+      <p class="eyebrow" data-reveal>Nosso açaí</p>
+      <h2 id="acai-title" class="h2 product__title" data-reveal style="--reveal-delay:80">
+        Cremoso porque é <em>de verdade.</em>
+      </h2>
+      <p class="lead muted-dark product__intro" data-reveal style="--reveal-delay:160">
+        {site.taglines.authenticity}. Por trás de cada pote existem quatro compromissos que a gente não negocia.
+      </p>
+    </header>
+
+    <div class="anatomy">
+      <ol role="list" class="anatomy__col">
+        {
+          left.map((f, i) => (
+            <li class="feature" data-reveal style={`--reveal-delay:${i * 120}`}>
+              <span class="feature__n">{f.n}</span>
+              <span class="feature__icon"><Icon name={f.icon} /></span>
+              <h3 class="h3">{f.title}</h3>
+              <p class="muted-dark">{f.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <figure class="anatomy__art" data-reveal="scale">
+        <div class="anatomy__halo" aria-hidden="true"></div>
+        <div class="anatomy__cup">
+          <Picture
+            src={maoCopo}
+            alt="Mão segurando um copo de açaí cremoso da Açaí Floresta, com a logo da marca, o WhatsApp (61) 3024-8047 e o Instagram @acaiflorestabsb"
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            widths={[320, 480, 640, 860, 1085]}
+            sizes="(max-width: 640px) 70vw, (max-width: 1020px) 340px, 380px"
+            loading="lazy"
+            decoding="async"
+            class="anatomy__photo"
+          />
+        </div>
+        <Decor kind="berries" id="an-berries" class="anatomy__bit anatomy__bit--berries" />
+        <Decor kind="leaf" id="an-leaf" class="anatomy__bit anatomy__bit--leaf" />
+      </figure>
+
+      <ol role="list" class="anatomy__col" start="3">
+        {
+          right.map((f, i) => (
+            <li class="feature" data-reveal style={`--reveal-delay:${i * 120 + 120}`}>
+              <span class="feature__n">{f.n}</span>
+              <span class="feature__icon"><Icon name={f.icon} /></span>
+              <h3 class="h3">{f.title}</h3>
+              <p class="muted-dark">{f.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="menu-card" data-reveal>
+      <div>
+        <h3 class="h3 menu-card__title">Monte o seu do seu jeito.</h3>
+        <p class="muted-dark">Tamanhos, acompanhamentos e preços atualizados estão no nosso cardápio do iFood.</p>
+      </div>
+      <a class="btn" href={site.links.ifood} target="_blank" rel="noopener">
+        Ver cardápio no iFood
+        <Icon name="arrow-up-right" class="btn__arrow" />
+        <span class="sr-only">(abre em nova aba)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .product {
+    overflow: hidden;
+    background:
+      radial-gradient(70% 50% at 50% 45%, rgb(98 36 135 / 0.5), transparent 70%),
+      linear-gradient(180deg, var(--acai-900), var(--acai-950));
+  }
+  .product__head {
+    max-width: 820px;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .product__head .eyebrow {
+    justify-content: center;
+  }
+  .product__title {
+    margin-top: 1.25rem;
+    color: var(--white);
+  }
+  .product__title em {
+    color: var(--lilac-300);
+  }
+  .product__intro {
+    margin: 1.5rem auto 0;
+    max-width: 40rem;
+  }
+
+  .anatomy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+    margin-top: clamp(3rem, 6vw, 5.5rem);
+  }
+  .anatomy__col {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .feature {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.75rem 1.6rem 1.8rem;
+    border-radius: var(--radius-m);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+    box-shadow: inset 0 0 0 1px rgb(205 178 242 / 0.14);
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .feature:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px rgb(185 228 90 / 0.35),
+      0 30px 50px -30px rgb(0 0 0 / 0.6);
+  }
+  .feature__n {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.6rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: rgb(205 178 242 / 0.6);
+  }
+  .feature__icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 0.4rem;
+    border-radius: 14px;
+    background: rgb(185 228 90 / 0.12);
+    color: var(--lime-400);
+  }
+  .feature__icon :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .feature .h3 {
+    color: var(--white);
+  }
+  .feature p {
+    font-size: 0.98rem;
+  }
+
+  .anatomy__art {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 3 / 4;
+    display: grid;
+    place-items: center;
+  }
+  .anatomy__halo {
+    position: absolute;
+    inset: 6% -10%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(205 178 242 / 0.28), rgb(126 53 171 / 0.12) 45%, transparent 70%);
+  }
+  .anatomy__halo::before,
+  .anatomy__halo::after {
+    content: '';
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    border: 1px dashed rgb(205 178 242 / 0.22);
+  }
+  .anatomy__halo::after {
+    inset: 26%;
+    border-style: solid;
+    border-color: rgb(205 178 242 / 0.12);
+  }
+  .anatomy__cup {
+    position: relative;
+    width: 100%;
+    filter: drop-shadow(0 40px 50px rgb(0 0 0 / 0.55));
+    animation: float 7s ease-in-out infinite;
+    --float-y: -12px;
+    --float-r: 1deg;
+  }
+  .anatomy__cup :global(picture) {
+    display: contents;
+  }
+  .anatomy__cup :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Suaviza o corte do punho na base da foto. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
+  }
+  .anatomy__art :global(.anatomy__bit) {
+    position: absolute;
+    height: auto;
+    filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.4));
+  }
+  .anatomy__art :global(.anatomy__bit--berries) {
+    z-index: 2;
+    width: 20%;
+    right: -2%;
+    bottom: 18%;
+  }
+  .anatomy__art :global(.anatomy__bit--leaf) {
+    z-index: -1;
+    width: 34%;
+    right: -6%;
+    top: 4%;
+    transform: rotate(-150deg);
+    opacity: 0.9;
+  }
+
+  .menu-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(80% 140% at 0% 0%, rgb(185 228 90 / 0.16), transparent 60%),
+      rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(205 178 242 / 0.16);
+  }
+  .menu-card__title {
+    color: var(--white);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    margin-bottom: 0.35rem;
+  }
+
+  @media (max-width: 1020px) {
+    .anatomy {
+      grid-template-columns: 1fr 1fr;
+    }
+    .anatomy__art {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      max-width: 340px;
+      width: 100%;
+      justify-self: center;
+    }
+  }
+  @media (max-width: 640px) {
+    .anatomy {
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 2.25rem;
+    }
+    .anatomy__col {
+      gap: 0.85rem;
+    }
+    .anatomy__art {
+      max-width: 250px;
+      margin-bottom: 1rem;
+    }
+    /* Ícone à esquerda, texto à direita: cartões mais baixos e fáceis de ler. */
+    .feature {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.3rem 1rem;
+      padding: 1.15rem 1.2rem 1.2rem;
+    }
+    .feature__icon {
+      grid-row: span 2;
+      width: 42px;
+      height: 42px;
+      margin: 0.1rem 0 0;
+    }
+    .feature .h3 {
+      font-size: 1.12rem;
+      padding-right: 1.6rem;
+    }
+    .feature p {
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+    .feature__n {
+      top: 1.05rem;
+      right: 1.15rem;
+      font-size: 0.95rem;
+    }
+    .menu-card {
+      margin-top: 2.25rem;
+    }
+    .menu-card .btn {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .anatomy__cup {
+      animation: none;
+    }
+  }
+</style>

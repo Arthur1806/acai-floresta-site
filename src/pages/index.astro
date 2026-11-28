@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import About from '../components/About.astro';
+import Product from '../components/Product.astro';
+import Flavors from '../components/Flavors.astro';
+import HowToOrder from '../components/HowToOrder.astro';
+import Instagram from '../components/Instagram.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base
+  title="Açaí Floresta | Açaí com autenticidade na 303 Norte, Brasília"
+  description="Desde 2011 na 303 Norte, em Brasília: açaí cremoso, com alta concentração de fruto e origem e qualidade comprovadas. Peça pelo iFood ou WhatsApp."
+>
+  <Header />
+  <main id="conteudo" tabindex="-1">
+    <Hero />
+    <Marquee />
+    <About />
+    <Product />
+    <Flavors />
+    <HowToOrder />
+    <Instagram />
+  </main>
+  <Footer />
+</Base>

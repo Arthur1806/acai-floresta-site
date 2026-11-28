@@ -1,0 +1,627 @@
+---
+import { site } from '../data/site';
+import Decor from './Decor.astro';
+import Icon from './Icon.astro';
+---
+
+<section id="pedir" class="section order theme-light" aria-labelledby="pedir-title">
+  <div class="order__mesh" aria-hidden="true"></div>
+  <span class="order__watermark" aria-hidden="true">açaí</span>
+
+  <div class="container">
+    <header class="order__head">
+      <div>
+        <p class="eyebrow" data-reveal>Como pedir</p>
+        <h2 id="pedir-title" class="h2 order__title" data-reveal style="--reveal-delay:80">
+          Bateu a vontade? <em>Resolve agora.</em>
+        </h2>
+      </div>
+      <div class="order__aside" data-reveal style="--reveal-delay:160">
+        <p class="lead muted-light">
+          Receba em casa, fale direto com a loja ou venha até a 303 Norte. Escolha o caminho mais gostoso para você.
+        </p>
+        <ol role="list" class="order__steps" aria-label="Formas de pedir">
+          <li><span>1</span> iFood</li>
+          <li><span>2</span> WhatsApp</li>
+          <li><span>3</span> Na loja</li>
+        </ol>
+      </div>
+    </header>
+
+    <ul role="list" class="bento">
+      <!-- iFood: destaque -->
+      <li class="card card--ifood" data-reveal>
+        <div class="card__top">
+          <span class="card__chip"><Icon name="bag" /> Delivery</span>
+          <span class="card__num" aria-hidden="true">01</span>
+        </div>
+
+        <div class="route" aria-hidden="true">
+          <svg viewBox="0 0 520 190" preserveAspectRatio="none" class="route__svg">
+            <path class="route__base" d="M40 150 C 140 150, 150 40, 260 70 S 400 160, 480 50" />
+            <path class="route__dash" d="M40 150 C 140 150, 150 40, 260 70 S 400 160, 480 50" />
+          </svg>
+          <span class="route__node route__node--start"><Icon name="store" /></span>
+          <span class="route__node route__node--end"><Icon name="home" /></span>
+          <span class="route__label route__label--start">303 Norte</span>
+          <span class="route__label route__label--end">Sua porta</span>
+          <Decor kind="berries" id="ord-berries" class="route__bit route__bit--a" />
+          <Decor kind="leaf" id="ord-leaf" class="route__bit route__bit--b" />
+        </div>
+
+        <div class="card__body">
+          <h3 class="card__title">Peça pelo iFood</h3>
+          <p class="card__text">Cardápio completo, tamanhos e acompanhamentos, com entrega na sua porta.</p>
+        </div>
+        <a class="card__cta card__cta--light" href={site.links.ifood} target="_blank" rel="noopener">
+          <span>Abrir no iFood</span>
+          <span class="card__arrow"><Icon name="arrow-up-right" /></span>
+          <span class="sr-only">(abre em nova aba)</span>
+        </a>
+      </li>
+
+      <!-- WhatsApp -->
+      <li class="card card--whats" data-reveal style="--reveal-delay:120">
+        <div class="card__top">
+          <span class="card__chip"><Icon name="chat" /> WhatsApp</span>
+          <span class="card__num" aria-hidden="true">02</span>
+        </div>
+        <div class="bubbles" aria-hidden="true">
+          <span class="bubble bubble--in">Oi! Quero um açaí</span>
+          <span class="bubble bubble--out">É pra já!</span>
+        </div>
+        <div class="card__body">
+          <h3 class="card__title">Fale com a loja</h3>
+          <p class="card__phone">{site.contact.phoneDisplay}</p>
+        </div>
+        <a class="card__cta card__cta--dark" href={site.contact.whatsappUrl} target="_blank" rel="noopener">
+          <span>Chamar no WhatsApp</span>
+          <span class="card__arrow"><Icon name="arrow-up-right" /></span>
+          <span class="sr-only">(abre em nova aba)</span>
+        </a>
+      </li>
+
+      <!-- Na loja -->
+      <li class="card card--store" data-reveal style="--reveal-delay:240">
+        <div class="card__top">
+          <span class="card__chip"><Icon name="pin" /> Na loja</span>
+          <span class="card__num" aria-hidden="true">03</span>
+        </div>
+        <div class="quadras" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => <span class:list={['quadra', { 'quadra--here': i === 6 }]} />)}
+        </div>
+        <div class="card__body">
+          <h3 class="card__title">Venha à 303 Norte</h3>
+          <address class="card__address">{site.address.street} · {site.address.district}, {site.address.city} – {site.address.state}</address>
+          <p class="card__text">Mesas na área externa e pet friendly: seu bichinho é bem-vindo.</p>
+        </div>
+        <a class="card__cta card__cta--acai" href={site.links.maps} target="_blank" rel="noopener">
+          <span>Como chegar</span>
+          <span class="card__arrow"><Icon name="arrow-up-right" /></span>
+          <span class="sr-only">(abre o Google Maps em nova aba)</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .order {
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--lilac-100);
+  }
+  .order__mesh {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(40% 50% at 8% 90%, rgb(185 228 90 / 0.35), transparent 70%),
+      radial-gradient(45% 55% at 95% 10%, rgb(160 100 207 / 0.28), transparent 70%),
+      radial-gradient(60% 60% at 50% 50%, var(--lilac-50), transparent 80%);
+  }
+  .order__watermark {
+    position: absolute;
+    z-index: -1;
+    right: -2vw;
+    bottom: -0.18em;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(9rem, 24vw, 24rem);
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(98 36 135 / 0.12);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ---------- Cabeçalho ---------- */
+  .order__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+  .order__title {
+    margin-top: 1.25rem;
+    color: var(--acai-900);
+  }
+  .order__title em {
+    color: var(--acai-600);
+  }
+  .order__aside {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 30rem;
+  }
+  .order__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .order__steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.4rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+    box-shadow: inset 0 0 0 1px rgb(74 26 107 / 0.1);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--acai-800);
+  }
+  .order__steps span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--acai-700);
+    color: var(--white);
+    font-size: 0.78rem;
+  }
+
+  /* ---------- Bento ---------- */
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 300px;
+    padding: clamp(1.5rem, 2.6vw, 2.25rem);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
+  }
+  .card:hover {
+    transform: translateY(-6px);
+  }
+  /* Card inteiro clicável via link principal; foco visível no card. */
+  .card__cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  .card:has(.card__cta:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .card__cta:focus-visible {
+    outline: none;
+  }
+
+  .card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .card__chip :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .card__num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+    opacity: 0.55;
+  }
+  .card__body {
+    margin-top: auto;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .card__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.6rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+  .card__text {
+    max-width: 32ch;
+    font-size: 1rem;
+  }
+  .card__cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.45rem 0.45rem 0.45rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+  .card__arrow {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .card__arrow :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .card:hover .card__arrow {
+    transform: rotate(45deg);
+  }
+  .card__address {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--acai-700);
+  }
+  .card__cta--light {
+    background: var(--lime-400);
+    color: var(--acai-950);
+  }
+  .card__cta--light .card__arrow {
+    background: var(--acai-950);
+    color: var(--lime-400);
+  }
+  .card__cta--dark {
+    background: var(--acai-950);
+    color: var(--white);
+  }
+  .card__cta--dark .card__arrow {
+    background: var(--lime-400);
+    color: var(--acai-950);
+  }
+  .card__cta--acai {
+    background: var(--acai-700);
+    color: var(--white);
+  }
+  .card__cta--acai .card__arrow {
+    background: var(--white);
+    color: var(--acai-700);
+  }
+
+  /* iFood */
+  .card--ifood {
+    grid-row: 1 / 3;
+    min-height: 560px;
+    --focus: var(--acai-600);
+    background:
+      radial-gradient(80% 60% at 100% 0%, rgb(160 100 207 / 0.6), transparent 60%),
+      radial-gradient(60% 50% at 0% 100%, rgb(31 90 44 / 0.45), transparent 70%),
+      linear-gradient(160deg, var(--acai-800), var(--acai-950));
+    color: var(--lilac-100);
+    box-shadow: 0 40px 80px -40px rgb(33 12 48 / 0.8);
+  }
+  .card--ifood:hover {
+    box-shadow: 0 50px 90px -40px rgb(33 12 48 / 0.95);
+  }
+  .card--ifood .card__chip {
+    background: rgb(185 228 90 / 0.16);
+    color: var(--lime-300);
+  }
+  .card--ifood .card__title {
+    color: var(--white);
+    font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem);
+  }
+  .card--ifood .card__text {
+    color: rgb(242 234 253 / 0.8);
+  }
+  .route {
+    position: relative;
+    flex: 1;
+    min-height: 180px;
+    margin: 0.5rem 1.25rem 2.5rem;
+  }
+  .route__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .route__base,
+  .route__dash {
+    fill: none;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .route__base {
+    stroke: rgb(205 178 242 / 0.16);
+    stroke-width: 14;
+  }
+  .route__dash {
+    stroke: var(--lime-400);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 12;
+    animation: march 1.4s linear infinite;
+  }
+  @keyframes march {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+  .route__node {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    translate: -50% -50%;
+    box-shadow: 0 16px 30px -12px rgb(0 0 0 / 0.6);
+  }
+  .route__node :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+  .route__node--start {
+    left: 7.7%;
+    top: 79%;
+    background: var(--white);
+    color: var(--acai-700);
+  }
+  .route__node--end {
+    left: 92.3%;
+    top: 26%;
+    background: var(--lime-400);
+    color: var(--acai-950);
+  }
+  .route__node--end::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 24px;
+    border: 2px solid rgb(185 228 90 / 0.5);
+    animation: ring 2.4s var(--ease-soft) infinite;
+  }
+  @keyframes ring {
+    0% {
+      transform: scale(0.85);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+  .route__label {
+    position: absolute;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(242 234 253 / 0.75);
+    white-space: nowrap;
+  }
+  .route__label--start,
+  .route__label--end {
+    translate: -50% 0;
+    margin-top: 2.1rem;
+  }
+  .route__label--start {
+    left: 7.7%;
+    top: 79%;
+  }
+  .route__label--end {
+    left: 92.3%;
+    top: 26%;
+  }
+  .route :global(.route__bit) {
+    position: absolute;
+    height: auto;
+    filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.4));
+  }
+  .route :global(.route__bit--a) {
+    width: 64px;
+    left: 46%;
+    top: 0;
+    animation: float 7s ease-in-out infinite;
+  }
+  .route :global(.route__bit--b) {
+    width: 90px;
+    left: 58%;
+    bottom: -6%;
+    --rot: -20deg;
+    animation: float 8s ease-in-out -2s infinite;
+    opacity: 0.9;
+  }
+
+  /* WhatsApp */
+  .card--whats {
+    --focus: var(--acai-700);
+    background:
+      radial-gradient(70% 80% at 100% 0%, rgb(255 255 255 / 0.55), transparent 60%),
+      var(--lime-400);
+    color: var(--acai-950);
+    box-shadow: 0 30px 60px -36px rgb(80 110 20 / 0.8);
+  }
+  .card--whats .card__chip {
+    background: rgb(22 9 32 / 0.08);
+    color: var(--acai-900);
+  }
+  .card__phone {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    color: var(--acai-800);
+  }
+  .bubbles {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.75rem;
+    display: grid;
+    justify-items: end;
+    gap: 0.5rem;
+    margin-top: 3.4rem;
+    pointer-events: none;
+  }
+  .bubble {
+    padding: 0.55rem 0.9rem;
+    border-radius: 18px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 12px 24px -14px rgb(22 9 32 / 0.5);
+    transform-origin: right bottom;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .bubble--in {
+    background: var(--white);
+    color: var(--acai-900);
+    border-bottom-right-radius: 6px;
+  }
+  .bubble--out {
+    margin-right: 1.5rem;
+    background: var(--acai-800);
+    color: var(--white);
+    border-bottom-left-radius: 6px;
+  }
+  .card--whats:hover .bubble--in {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  .card--whats:hover .bubble--out {
+    transform: translateY(-3px) rotate(2deg);
+  }
+
+  /* Na loja */
+  .card--store {
+    --focus: var(--acai-600);
+    background: var(--white);
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px rgb(74 26 107 / 0.08),
+      0 30px 60px -40px rgb(74 26 107 / 0.5);
+  }
+  .card--store .card__chip {
+    background: var(--lilac-100);
+    color: var(--acai-700);
+  }
+  .card--store .card__title {
+    color: var(--acai-900);
+  }
+  .card--store .card__text {
+    color: var(--ink-soft);
+  }
+  .quadras {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.6rem;
+    margin-top: 3.4rem;
+    display: grid;
+    grid-template-columns: repeat(4, 26px);
+    gap: 7px;
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+  .quadra {
+    aspect-ratio: 1;
+    border-radius: 7px;
+    background: var(--lilac-100);
+    transition: background-color 0.4s;
+  }
+  .quadra:nth-child(3n + 1) {
+    background: rgb(61 139 69 / 0.18);
+  }
+  .quadra--here {
+    position: relative;
+    background: var(--acai-700) !important;
+  }
+  .quadra--here::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 11px;
+    border: 2px solid rgb(98 36 135 / 0.45);
+    animation: ring 2.4s var(--ease-soft) infinite;
+  }
+  .card--store:hover .quadra:not(.quadra--here) {
+    background: var(--lilac-200);
+  }
+
+  /* ---------- Responsivo ---------- */
+  @media (max-width: 960px) {
+    .order__head {
+      grid-template-columns: 1fr;
+    }
+    .bento {
+      grid-template-columns: 1fr;
+    }
+    .card--ifood {
+      grid-row: auto;
+      min-height: 480px;
+    }
+  }
+  @media (max-width: 520px) {
+    .card {
+      min-height: 280px;
+    }
+    .card--ifood {
+      min-height: 440px;
+    }
+    .bubbles,
+    .quadras {
+      position: static;
+      margin-top: 0;
+      align-self: flex-end;
+    }
+    .quadras {
+      grid-template-columns: repeat(4, 22px);
+      gap: 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route__dash,
+    .route__node--end::after,
+    .quadra--here::after,
+    .route :global(.route__bit) {
+      animation: none;
+    }
+  }
+</style>

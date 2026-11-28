@@ -1,0 +1,268 @@
+---
+/**
+ * Ilustrações vetoriais de potes de açaí — SEM MARCA.
+ * Substituíveis por fotos oficiais (ver README). Não reproduzem a logo da loja.
+ *
+ * variant: 'bowl' (tigela verde) | 'cup' (copo em camadas) | 'pot' (pote para viagem)
+ */
+interface Props {
+  variant: 'bowl' | 'cup' | 'pot';
+  id: string;
+  class?: string;
+}
+const { variant, id, class: className } = Astro.props;
+const g = (name: string) => `${id}-${name}`;
+const u = (name: string) => `url(#${id}-${name})`;
+---
+
+{
+  variant === 'bowl' && (
+    <svg class={className} viewBox="0 0 420 350" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={g('body')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5d8c16" />
+          <stop offset=".28" stop-color="#a6d644" />
+          <stop offset=".46" stop-color="#d6f28c" />
+          <stop offset=".62" stop-color="#a4d343" />
+          <stop offset="1" stop-color="#4f7a10" />
+        </linearGradient>
+        <linearGradient id={g('body-v')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#000" stop-opacity="0" />
+          <stop offset="1" stop-color="#1a2a05" stop-opacity=".45" />
+        </linearGradient>
+        <linearGradient id={g('rim')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ecfbbd" />
+          <stop offset=".5" stop-color="#bfe766" />
+          <stop offset="1" stop-color="#86b72a" />
+        </linearGradient>
+        <radialGradient id={g('acai')} cx=".38" cy=".25" r=".85">
+          <stop offset="0" stop-color="#8549b0" />
+          <stop offset=".22" stop-color="#5a2280" />
+          <stop offset=".55" stop-color="#340b4c" />
+          <stop offset="1" stop-color="#1e0629" />
+        </radialGradient>
+        <radialGradient id={g('berry')} cx=".35" cy=".3" r=".75">
+          <stop offset="0" stop-color="#6c3a8f" />
+          <stop offset=".55" stop-color="#2c0d3d" />
+          <stop offset="1" stop-color="#12041a" />
+        </radialGradient>
+        <linearGradient id={g('leaf')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5fae4f" />
+          <stop offset="1" stop-color="#1f5a2c" />
+        </linearGradient>
+        <filter id={g('tex')} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9 1.6" numOctaves="2" seed="4" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 1  1.3 0 0 0 -.5" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+        <filter id={g('blur')} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+        <filter id={g('soft')}>
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+      </defs>
+
+      <ellipse cx="210" cy="326" rx="150" ry="16" fill="#05010a" opacity=".55" filter={u('blur')} />
+      <path d="M150 300 h120 l-8 20 h-104 z" fill="#4c760f" />
+      <path d="M26 152 C 32 246, 108 306, 210 306 C 312 306, 388 246, 394 152 Z" fill={u('body')} />
+      <path d="M26 152 C 32 246, 108 306, 210 306 C 312 306, 388 246, 394 152 Z" fill={u('body-v')} />
+      <path d="M62 186 C 80 240, 120 270, 150 282" stroke="#fff" stroke-opacity=".4" stroke-width="10" stroke-linecap="round" fill="none" filter={u('soft')} />
+
+      <ellipse cx="210" cy="152" rx="184" ry="40" fill={u('rim')} />
+      <ellipse cx="210" cy="155" rx="170" ry="32" fill="#1a0523" />
+
+      <path d="M44 160 C 50 98, 126 56, 210 54 C 294 56, 370 98, 376 160 C 330 182, 90 182, 44 160 Z" fill={u('acai')} />
+      <path d="M44 160 C 50 98, 126 56, 210 54 C 294 56, 370 98, 376 160 C 330 182, 90 182, 44 160 Z" fill="#000" filter={u('tex')} opacity=".55" style="mix-blend-mode:overlay" />
+
+      <g fill="none" stroke-linecap="round">
+        <path d="M60 158 C 100 134, 170 122, 230 126 C 290 130, 334 144, 360 160" stroke="#12031a" stroke-opacity=".6" stroke-width="5" />
+        <path d="M58 152 C 98 128, 168 116, 228 120 C 288 124, 332 138, 358 154" stroke="#b27ad8" stroke-opacity=".38" stroke-width="5" />
+        <path d="M78 136 C 120 108, 182 96, 238 100 C 290 104, 324 118, 344 134" stroke="#12031a" stroke-opacity=".6" stroke-width="4.5" />
+        <path d="M76 130 C 118 102, 180 90, 236 94 C 288 98, 322 112, 342 128" stroke="#c18ae2" stroke-opacity=".4" stroke-width="5" />
+        <path d="M104 112 C 150 84, 214 76, 276 90 C 300 96, 314 104, 322 112" stroke="#12031a" stroke-opacity=".55" stroke-width="4" />
+        <path d="M102 106 C 148 78, 212 70, 274 84" stroke="#c18ae2" stroke-opacity=".42" stroke-width="4.5" />
+        <path d="M140 86 C 176 68, 228 64, 268 74" stroke="#12031a" stroke-opacity=".5" stroke-width="3.5" />
+        <path d="M138 81 C 174 63, 226 59, 266 69" stroke="#d4a6ef" stroke-opacity=".4" stroke-width="4" />
+        <path d="M176 66 C 196 58, 222 57, 240 61" stroke="#d4a6ef" stroke-opacity=".35" stroke-width="3.5" />
+      </g>
+      <ellipse cx="150" cy="96" rx="58" ry="13" transform="rotate(-14 150 96)" fill="#fff" opacity=".22" filter={u('soft')} />
+      <ellipse cx="128" cy="104" rx="16" ry="4" transform="rotate(-18 128 104)" fill="#fff" opacity=".55" />
+
+      <g transform="translate(250 54) rotate(-18)">
+        <path d="M0 0 C 18 -34, 62 -40, 84 -22 C 60 -4, 26 8, 0 0 Z" fill={u('leaf')} />
+        <path d="M4 -2 C 30 -16, 56 -22, 80 -22" stroke="#cfeec0" stroke-opacity=".55" stroke-width="1.6" fill="none" />
+      </g>
+      <g transform="translate(244 58) rotate(-120)">
+        <path d="M0 0 C 14 -26, 48 -30, 64 -16 C 46 -2, 20 6, 0 0 Z" fill={u('leaf')} />
+        <path d="M3 -2 C 24 -12, 44 -16, 60 -16" stroke="#cfeec0" stroke-opacity=".5" stroke-width="1.4" fill="none" />
+      </g>
+      <g>
+        <circle cx="258" cy="78" r="15" fill={u('berry')} />
+        <circle cx="284" cy="86" r="14" fill={u('berry')} />
+        <circle cx="268" cy="100" r="14" fill={u('berry')} />
+        <circle cx="236" cy="92" r="12" fill={u('berry')} />
+        <circle cx="253" cy="73" r="3.5" fill="#fff" opacity=".7" />
+        <circle cx="279" cy="81" r="3" fill="#fff" opacity=".65" />
+        <circle cx="263" cy="95" r="3" fill="#fff" opacity=".6" />
+        <circle cx="232" cy="88" r="2.6" fill="#fff" opacity=".6" />
+      </g>
+    </svg>
+  )
+}
+
+{
+  variant === 'cup' && (
+    <svg class={className} viewBox="0 0 300 450" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id={g('clip')}>
+          <path d="M40 124 L 70 412 Q 72 424 86 424 L 214 424 Q 228 424 230 412 L 260 124 Z" />
+        </clipPath>
+        <linearGradient id={g('acai')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#2a0a3a" />
+          <stop offset=".35" stop-color="#5d2485" />
+          <stop offset=".6" stop-color="#4a176c" />
+          <stop offset="1" stop-color="#1c0627" />
+        </linearGradient>
+        <linearGradient id={g('cream')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d9cfd8" />
+          <stop offset=".4" stop-color="#fffaf3" />
+          <stop offset="1" stop-color="#cfc3cc" />
+        </linearGradient>
+        <radialGradient id={g('dome')} cx=".4" cy=".3" r=".8">
+          <stop offset="0" stop-color="#8549b0" />
+          <stop offset=".4" stop-color="#46146a" />
+          <stop offset="1" stop-color="#1e0629" />
+        </radialGradient>
+        <radialGradient id={g('straw')} cx=".4" cy=".3" r=".8">
+          <stop offset="0" stop-color="#ff6b6b" />
+          <stop offset=".6" stop-color="#d81f3a" />
+          <stop offset="1" stop-color="#8e0f25" />
+        </radialGradient>
+        <linearGradient id={g('glass')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+          <stop offset=".15" stop-color="#fff" stop-opacity=".05" />
+          <stop offset=".8" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#fff" stop-opacity=".18" />
+        </linearGradient>
+        <filter id={g('blur')} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+        <filter id={g('tex')} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 1  1.3 0 0 0 -.5" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+      </defs>
+
+      <ellipse cx="150" cy="432" rx="96" ry="12" fill="#05010a" opacity=".55" filter={u('blur')} />
+
+      <g clip-path={u('clip')}>
+        <rect x="30" y="120" width="240" height="310" fill={u('acai')} />
+        <rect x="30" y="120" width="240" height="310" fill="#000" filter={u('tex')} opacity=".5" style="mix-blend-mode:overlay" />
+        <path d="M30 226 C 70 210, 100 244, 150 230 C 200 216, 230 246, 270 232 L 270 262 C 230 276, 200 248, 150 262 C 100 276, 70 244, 30 258 Z" fill={u('cream')} />
+        <path d="M30 330 C 70 316, 110 346, 150 334 C 192 322, 226 348, 270 336 L 270 362 C 226 376, 192 350, 150 362 C 110 374, 70 344, 30 356 Z" fill={u('cream')} />
+        <path d="M84 262 C 86 290, 90 300, 92 330" stroke="#2a0a3a" stroke-width="7" stroke-linecap="round" opacity=".7" />
+        <path d="M196 258 C 194 280, 192 300, 194 334" stroke="#2a0a3a" stroke-width="5" stroke-linecap="round" opacity=".6" />
+        <rect x="30" y="120" width="240" height="310" fill={u('glass')} />
+      </g>
+      <path d="M40 124 L 70 412 Q 72 424 86 424 L 214 424 Q 228 424 230 412 L 260 124" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" />
+      <path d="M58 140 L 82 400" stroke="#fff" stroke-opacity=".45" stroke-width="6" stroke-linecap="round" />
+
+      <path d="M36 126 C 44 70, 96 38, 150 36 C 204 38, 256 70, 264 126 C 220 142, 80 142, 36 126 Z" fill={u('dome')} />
+      <path d="M36 126 C 44 70, 96 38, 150 36 C 204 38, 256 70, 264 126 C 220 142, 80 142, 36 126 Z" fill="#000" filter={u('tex')} opacity=".5" style="mix-blend-mode:overlay" />
+      <path d="M66 110 C 100 84, 160 74, 220 92" stroke="#c18ae2" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round" />
+      <ellipse cx="108" cy="72" rx="34" ry="9" transform="rotate(-20 108 72)" fill="#fff" opacity=".22" />
+      <ellipse cx="150" cy="126" rx="114" ry="13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" />
+
+      <path d="M112 56 C 108 30, 132 14, 150 22 C 170 10, 196 26, 188 52 C 178 66, 124 70, 112 56 Z" fill="#fffaf3" />
+      <path d="M124 50 C 132 38, 160 34, 176 44" stroke="#d8cdd6" stroke-width="3" fill="none" stroke-linecap="round" />
+
+      <g transform="translate(160 6) rotate(18)">
+        <path d="M0 6 C -26 0, -32 28, -14 48 C -6 58, 6 58, 14 48 C 32 28, 26 0, 0 6 Z" fill={u('straw')} />
+        <g fill="#ffe7a8" opacity=".9">
+          <ellipse cx="-10" cy="22" rx="1.6" ry="2.4" />
+          <ellipse cx="6" cy="18" rx="1.6" ry="2.4" />
+          <ellipse cx="-4" cy="34" rx="1.6" ry="2.4" />
+          <ellipse cx="10" cy="32" rx="1.6" ry="2.4" />
+          <ellipse cx="0" cy="46" rx="1.6" ry="2.4" />
+        </g>
+        <path d="M-12 6 C -8 -6, -2 -6, 0 4 C 4 -8, 12 -6, 12 6 C 6 2, -6 2, -12 6 Z" fill="#2f7a3a" />
+        <ellipse cx="-8" cy="18" rx="4" ry="7" fill="#fff" opacity=".3" transform="rotate(20 -8 18)" />
+      </g>
+    </svg>
+  )
+}
+
+{
+  variant === 'pot' && (
+    <svg class={className} viewBox="0 0 380 330" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={g('body')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b8a2d6" />
+          <stop offset=".3" stop-color="#f4ecfd" />
+          <stop offset=".55" stop-color="#ffffff" />
+          <stop offset="1" stop-color="#a88fc9" />
+        </linearGradient>
+        <linearGradient id={g('band')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#2b0f40" />
+          <stop offset=".45" stop-color="#622487" />
+          <stop offset="1" stop-color="#210c30" />
+        </linearGradient>
+        <radialGradient id={g('acai')} cx=".4" cy=".25" r=".85">
+          <stop offset="0" stop-color="#8549b0" />
+          <stop offset=".3" stop-color="#55207c" />
+          <stop offset=".65" stop-color="#300a47" />
+          <stop offset="1" stop-color="#1c0627" />
+        </radialGradient>
+        <radialGradient id={g('berry')} cx=".35" cy=".3" r=".75">
+          <stop offset="0" stop-color="#6c3a8f" />
+          <stop offset=".55" stop-color="#2c0d3d" />
+          <stop offset="1" stop-color="#12041a" />
+        </radialGradient>
+        <linearGradient id={g('leaf')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6cbb57" />
+          <stop offset="1" stop-color="#1f5a2c" />
+        </linearGradient>
+        <filter id={g('blur')} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+        <filter id={g('tex')} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".95 1.5" numOctaves="2" seed="2" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 1  1.3 0 0 0 -.5" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+      </defs>
+
+      <ellipse cx="190" cy="312" rx="130" ry="13" fill="#05010a" opacity=".5" filter={u('blur')} />
+      <path d="M36 124 L 70 290 Q 74 304 90 304 L 290 304 Q 306 304 310 290 L 344 124 Z" fill={u('body')} />
+      <path d="M50 192 L 330 192 L 323 226 L 57 226 Z" fill={u('band')} />
+      <path d="M57 226 L 323 226 L 321 234 L 59 234 Z" fill="#b9e45a" />
+      <path d="M58 142 L 84 288" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round" />
+
+      <ellipse cx="190" cy="124" rx="158" ry="26" fill="#f6f0fd" />
+      <ellipse cx="190" cy="126" rx="146" ry="20" fill="#1a0523" />
+
+      <path d="M46 130 C 54 80, 118 46, 190 44 C 262 46, 326 80, 334 130 C 292 150, 88 150, 46 130 Z" fill={u('acai')} />
+      <path d="M46 130 C 54 80, 118 46, 190 44 C 262 46, 326 80, 334 130 C 292 150, 88 150, 46 130 Z" fill="#000" filter={u('tex')} opacity=".55" style="mix-blend-mode:overlay" />
+      <g fill="none" stroke-linecap="round">
+        <path d="M80 118 C 122 92, 190 82, 262 96 C 290 102, 306 110, 316 120" stroke="#b27ad8" stroke-opacity=".35" stroke-width="5" />
+        <path d="M120 92 C 160 72, 210 68, 248 76" stroke="#c18ae2" stroke-opacity=".32" stroke-width="4.5" />
+      </g>
+      <ellipse cx="128" cy="80" rx="44" ry="10" transform="rotate(-14 128 80)" fill="#fff" opacity=".22" />
+
+      <g transform="translate(170 52) rotate(-30)">
+        <path d="M0 0 C 16 -30, 56 -34, 76 -18 C 54 -2, 24 8, 0 0 Z" fill={u('leaf')} />
+        <path d="M4 -2 C 28 -14, 50 -18, 72 -18" stroke="#d5f0c8" stroke-opacity=".55" stroke-width="1.5" fill="none" />
+      </g>
+      <g>
+        <circle cx="160" cy="62" r="13" fill={u('berry')} />
+        <circle cx="140" cy="72" r="12" fill={u('berry')} />
+        <circle cx="158" cy="84" r="11" fill={u('berry')} />
+        <circle cx="156" cy="58" r="3" fill="#fff" opacity=".7" />
+        <circle cx="136" cy="68" r="2.6" fill="#fff" opacity=".65" />
+        <circle cx="154" cy="80" r="2.4" fill="#fff" opacity=".6" />
+      </g>
+    </svg>
+  )
+}

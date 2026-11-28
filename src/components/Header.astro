@@ -1,0 +1,204 @@
+---
+import { nav, site } from '../data/site';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+import LogoMark from './LogoMark.astro';
+---
+
+<header class="site-header theme-dark" data-header>
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href="#inicio" aria-label="Açaí Floresta, voltar ao início">
+      <LogoMark class="site-header__mark" />
+      <Wordmark />
+    </a>
+
+    <nav class="site-nav" aria-label="Principal">
+      <ul role="list" class="site-nav__list" id="menu-principal" data-menu>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="site-nav__link">{item.label}</a>
+            </li>
+          ))
+        }
+        <li class="site-nav__mobile-cta">
+          <a class="btn" href={site.links.ifood} target="_blank" rel="noopener">
+            <Icon name="bag" />
+            Pedir no iFood
+            <span class="sr-only">(abre em nova aba)</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="btn btn--sm site-header__cta" href={site.links.ifood} target="_blank" rel="noopener">
+        Fazer pedido
+        <Icon name="arrow-up-right" class="btn__arrow" />
+        <span class="sr-only">no iFood (abre em nova aba)</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-toggle>
+        <span class="sr-only" data-menu-label>Abrir menu</span>
+        <Icon name="menu" class="menu-toggle__open" />
+        <Icon name="close" class="menu-toggle__close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 100;
+    background: transparent;
+    transition:
+      background-color 0.4s var(--ease-soft),
+      box-shadow 0.4s var(--ease-soft),
+      backdrop-filter 0.4s;
+  }
+  .site-header[data-scrolled],
+  .site-header:has([data-open]) {
+    background: rgb(22 9 32 / 0.78);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 1px 0 rgb(205 178 242 / 0.12);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 76px;
+  }
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--white);
+    text-decoration: none;
+    padding: 0.4rem 0;
+  }
+  .site-header__brand :global(.site-header__mark) {
+    width: 40px;
+    height: auto;
+    flex: none;
+    filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.35));
+    transition: transform 0.5s var(--ease-out);
+  }
+  .site-header__brand:hover :global(.site-header__mark) {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .site-nav__link {
+    position: relative;
+    display: inline-block;
+    padding: 0.6rem 0.85rem;
+    color: rgb(242 234 253 / 0.86);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .site-nav__link:hover {
+    color: var(--white);
+    background: rgb(255 255 255 / 0.07);
+  }
+  .site-nav__link[aria-current='true'] {
+    color: var(--lime-300);
+  }
+  .site-nav__mobile-cta {
+    display: none;
+  }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--white);
+    cursor: pointer;
+  }
+  .menu-toggle :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .menu-toggle :global(.menu-toggle__close) {
+    display: none;
+  }
+  .menu-toggle[aria-expanded='true'] :global(.menu-toggle__open) {
+    display: none;
+  }
+  .menu-toggle[aria-expanded='true'] :global(.menu-toggle__close) {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .menu-toggle {
+      display: grid;
+    }
+    .site-nav__list {
+      position: fixed;
+      inset: 76px 0 auto 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+      padding: 1rem var(--gutter) 1.75rem;
+      background: rgb(22 9 32 / 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgb(205 178 242 / 0.14);
+      box-shadow: var(--shadow-deep);
+    }
+    /* Sem JS o menu continua acessível (sempre visível); com JS, recolhe. */
+    :global(.js) .site-nav__list:not([data-open]) {
+      display: none;
+    }
+    .site-nav__link {
+      padding: 0.95rem 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      border-radius: 12px;
+      border-bottom: 1px solid rgb(205 178 242 / 0.1);
+    }
+    .site-nav__mobile-cta {
+      display: block;
+      margin-top: 1rem;
+    }
+    .site-nav__mobile-cta .btn {
+      width: 100%;
+    }
+  }
+  @media (max-width: 960px) {
+    :global(html:not(.js)) .site-nav__list {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      border: 0;
+    }
+  }
+  @media (max-width: 420px) {
+    .site-header__cta {
+      display: none;
+    }
+  }
+</style>

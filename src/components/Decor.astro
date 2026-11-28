@@ -1,0 +1,97 @@
+---
+/** Elementos naturais decorativos (frutos de açaí, folhas, morango). Sempre aria-hidden. */
+interface Props {
+  kind: 'berry' | 'berries' | 'leaf' | 'strawberry';
+  id: string;
+  class?: string;
+  style?: string;
+}
+const { kind, id, class: className, style } = Astro.props;
+const g = (n: string) => `${id}-${n}`;
+const u = (n: string) => `url(#${id}-${n})`;
+---
+
+{
+  kind === 'berry' && (
+    <svg class={className} style={style} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={g('b')} cx=".35" cy=".3" r=".75">
+          <stop offset="0" stop-color="#7b4aa0" />
+          <stop offset=".55" stop-color="#2e0e40" />
+          <stop offset="1" stop-color="#12041a" />
+        </radialGradient>
+      </defs>
+      <circle cx="20" cy="20" r="18" fill={u('b')} />
+      <circle cx="14" cy="13" r="4" fill="#fff" opacity=".6" />
+      <circle cx="20" cy="3.5" r="2.4" fill="#3b1a12" />
+    </svg>
+  )
+}
+
+{
+  kind === 'berries' && (
+    <svg class={className} style={style} viewBox="0 0 90 80" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={g('b')} cx=".35" cy=".3" r=".75">
+          <stop offset="0" stop-color="#7b4aa0" />
+          <stop offset=".55" stop-color="#2e0e40" />
+          <stop offset="1" stop-color="#12041a" />
+        </radialGradient>
+      </defs>
+      <path d="M44 6 C 40 20, 30 30, 22 38 M44 6 C 48 22, 58 30, 66 40 M44 6 L 44 42" stroke="#5a3a1c" stroke-width="2.4" fill="none" stroke-linecap="round" />
+      <circle cx="22" cy="46" r="15" fill={u('b')} />
+      <circle cx="66" cy="48" r="15" fill={u('b')} />
+      <circle cx="44" cy="58" r="16" fill={u('b')} />
+      <circle cx="17" cy="40" r="3.6" fill="#fff" opacity=".6" />
+      <circle cx="61" cy="42" r="3.6" fill="#fff" opacity=".6" />
+      <circle cx="38" cy="52" r="3.8" fill="#fff" opacity=".6" />
+    </svg>
+  )
+}
+
+{
+  kind === 'leaf' && (
+    <svg class={className} style={style} viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={g('l')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7bc65f" />
+          <stop offset=".55" stop-color="#3d8b45" />
+          <stop offset="1" stop-color="#173f22" />
+        </linearGradient>
+      </defs>
+      <path d="M4 40 C 26 2, 86 -6, 116 20 C 84 46, 40 58, 4 40 Z" fill={u('l')} />
+      <path d="M8 39 C 40 26, 76 20, 112 20" stroke="#e3f6d6" stroke-opacity=".55" stroke-width="1.8" fill="none" />
+      <g stroke="#e3f6d6" stroke-opacity=".3" stroke-width="1.2" fill="none">
+        <path d="M36 31 C 42 22, 48 16, 56 12" />
+        <path d="M58 26 C 64 18, 70 13, 78 10" />
+        <path d="M40 34 C 48 38, 56 40, 64 40" />
+        <path d="M66 27 C 74 31, 82 32, 90 31" />
+      </g>
+    </svg>
+  )
+}
+
+{
+  kind === 'strawberry' && (
+    <svg class={className} style={style} viewBox="0 0 60 70" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={g('s')} cx=".4" cy=".3" r=".8">
+          <stop offset="0" stop-color="#ff7474" />
+          <stop offset=".6" stop-color="#d81f3a" />
+          <stop offset="1" stop-color="#8e0f25" />
+        </radialGradient>
+      </defs>
+      <path d="M30 14 C 2 8, -2 40, 18 60 C 24 66, 36 66, 42 60 C 62 40, 58 8, 30 14 Z" fill={u('s')} />
+      <g fill="#ffe7a8" opacity=".9">
+        <ellipse cx="18" cy="30" rx="1.6" ry="2.4" />
+        <ellipse cx="34" cy="26" rx="1.6" ry="2.4" />
+        <ellipse cx="44" cy="36" rx="1.6" ry="2.4" />
+        <ellipse cx="26" cy="42" rx="1.6" ry="2.4" />
+        <ellipse cx="38" cy="50" rx="1.6" ry="2.4" />
+        <ellipse cx="20" cy="52" rx="1.6" ry="2.4" />
+      </g>
+      <path d="M14 14 C 20 2, 26 4, 30 12 C 34 2, 42 2, 46 14 C 38 10, 22 10, 14 14 Z" fill="#2f7a3a" />
+      <ellipse cx="18" cy="28" rx="4" ry="8" fill="#fff" opacity=".28" transform="rotate(20 18 28)" />
+    </svg>
+  )
+}

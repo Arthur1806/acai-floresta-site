@@ -1,0 +1,583 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+import coposBrinde from '../assets/fotos/copos-brinde.png';
+import postTigela from '../assets/fotos/instagram-2017-acai-tigela.jpg';
+import fachada from '../assets/fotos/fachada-303-norte.webp';
+import maoCopo from '../assets/fotos/mao-copo-acai-logo.webp';
+import tradicional from '../assets/cardapio/acai-tradicional.avif';
+import ninho from '../assets/cardapio/acai-creme-ninho.avif';
+import morango from '../assets/cardapio/casadinho-morango.avif';
+import maracuja from '../assets/cardapio/casadinho-maracuja.avif';
+import cupuacu from '../assets/cardapio/casadinho-cupuacu.avif';
+
+// Post oficial de 25/09/2017 (legenda e hashtags reais).
+const POST_URL = 'https://www.instagram.com/p/BZeiypGl-S9/';
+const POST_CAPTION = 'Não passe vontade e venha curtir o melhor açaí da capital! Ficamos na 303 norte.';
+const POST_TAGS = ['#açaítododia', '#asanorte'];
+
+const grid: { img: ImageMetadata; tint?: string; contain?: boolean }[] = [
+  { img: coposBrinde },
+  { img: tradicional, tint: '#efe5fa', contain: true },
+  { img: postTigela },
+  { img: morango, tint: '#fcebed', contain: true },
+  { img: fachada },
+  { img: ninho, tint: '#f8f1e4', contain: true },
+  { img: maoCopo, tint: '#2b0f40', contain: true },
+  { img: maracuja, tint: '#fdf3d9', contain: true },
+  { img: cupuacu, tint: '#f9f3e1', contain: true },
+];
+---
+
+<section id="instagram" class="section insta theme-dark grain" aria-labelledby="insta-title">
+  <div class="insta__orb insta__orb--a" aria-hidden="true"></div>
+  <div class="insta__orb insta__orb--b" aria-hidden="true"></div>
+
+  <div class="container insta__grid">
+    <div class="insta__copy">
+      <p class="eyebrow" data-reveal>Instagram oficial</p>
+      <h2 id="insta-title" class="h2 insta__title" data-reveal style="--reveal-delay:80">
+        Siga a Floresta <em>de perto.</em>
+      </h2>
+      <p class="lead muted-dark insta__lead" data-reveal style="--reveal-delay:160">
+        Novidades, bastidores e muito açaí no nosso perfil. Marque a gente quando vier: adoramos ver o seu pote por aí.
+      </p>
+
+      <ul role="list" class="insta__perks" data-reveal style="--reveal-delay:220">
+        <li><span class="perk__icon"><Icon name="sparkle" /></span><span>Novidades e sabores em primeira mão</span></li>
+        <li><span class="perk__icon"><Icon name="camera" /></span><span>Marque <strong>{site.contact.instagramHandle}</strong> nas suas fotos</span></li>
+        <li><span class="perk__icon"><Icon name="paw" /></span><span>Seu pet também aparece por aqui</span></li>
+      </ul>
+
+      <ul role="list" class="insta__tags" aria-label="Hashtags da Floresta" data-reveal style="--reveal-delay:260">
+        {POST_TAGS.map((t) => <li>{t}</li>)}
+      </ul>
+
+      <div class="insta__ctas" data-reveal style="--reveal-delay:300">
+        <a class="btn" href={site.contact.instagramUrl} target="_blank" rel="noopener">
+          <Icon name="camera" />
+          Seguir {site.contact.instagramHandle}
+          <span class="sr-only">(abre o Instagram em nova aba)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="insta__stage" data-reveal="fade">
+      <!-- Celular com prévia do perfil -->
+      <a class="phone" href={site.contact.instagramUrl} target="_blank" rel="noopener" aria-label={`Abrir o perfil ${site.contact.instagramHandle} no Instagram (abre em nova aba)`}>
+        <span class="phone__notch" aria-hidden="true"></span>
+        <span class="phone__screen" aria-hidden="true">
+          <span class="profile">
+            <span class="profile__avatar">
+              <span class="profile__avatar-inner"><LogoMark class="profile__mark" /></span>
+            </span>
+            <span class="profile__id">
+              <span class="profile__handle">{site.contact.instagramHandle.replace('@', '')}</span>
+              <span class="profile__name">{site.name}</span>
+            </span>
+          </span>
+          <span class="profile__bio">
+            <span>Desde {site.since}</span>
+            <span>{site.taglines.authenticity}</span>
+            <span>{site.taglines.origin}</span>
+          </span>
+          <span class="profile__actions">
+            <span class="profile__follow">Seguir</span>
+            <span class="profile__msg">Mensagem</span>
+          </span>
+          <span class="feed">
+            {
+              grid.map((g) => (
+                <span class:list={['feed__tile', { 'feed__tile--contain': g.contain }]} style={g.tint ? `--tint:${g.tint}` : undefined}>
+                  <Picture src={g.img} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[160, 260]} sizes="110px" loading="lazy" decoding="async" />
+                </span>
+              ))
+            }
+          </span>
+        </span>
+      </a>
+
+      <!-- Post real flutuando -->
+      <a class="post" href={POST_URL} target="_blank" rel="noopener">
+        <span class="post__head" aria-hidden="true">
+          <span class="post__avatar"><LogoMark class="post__mark" /></span>
+          <span class="post__user">{site.contact.instagramHandle.replace('@', '')}</span>
+          <span class="post__place">303 Norte</span>
+        </span>
+        <span class="post__media">
+          <Picture src={postTigela} alt="Post do Instagram da Açaí Floresta: açaí na tigela com granola, banana e morango" formats={['avif', 'webp']} fallbackFormat="jpg" widths={[300, 480]} sizes="260px" loading="lazy" decoding="async" />
+        </span>
+        <span class="post__bar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="post__heart"><path d="M12 20s-7.5-4.6-9.2-9.2C1.6 7.4 3.9 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.3 0 5.6 3.4 4.4 6.8C19.5 15.4 12 20 12 20Z" /></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4A8 8 0 1 1 20 11.5Z" /></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 4 10 14M21 4l-6.5 16-4.5-6-6-4.5L21 4Z" /></svg>
+        </span>
+        <span class="post__caption">
+          <strong>{site.contact.instagramHandle.replace('@', '')}</strong> {POST_CAPTION} <span class="post__tags">{POST_TAGS.join(' ')}</span>
+        </span>
+        <span class="sr-only"> (abre a publicação no Instagram em nova aba)</span>
+      </a>
+
+      <span class="float-chip float-chip--tag" aria-hidden="true">#açaítododia</span>
+      <span class="float-chip float-chip--heart" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.2C1.6 7.4 3.9 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.3 0 5.6 3.4 4.4 6.8C19.5 15.4 12 20 12 20Z" /></svg>
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .insta {
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(60% 70% at 100% 50%, rgb(126 53 171 / 0.45), transparent 70%),
+      radial-gradient(40% 50% at 0% 0%, rgb(31 90 44 / 0.3), transparent 70%),
+      var(--acai-950);
+  }
+  .insta__orb {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+  }
+  .insta__orb--a {
+    width: 420px;
+    height: 420px;
+    right: 8%;
+    top: 12%;
+    background: rgb(160 100 207 / 0.35);
+  }
+  .insta__orb--b {
+    width: 260px;
+    height: 260px;
+    right: 36%;
+    bottom: 4%;
+    background: rgb(185 228 90 / 0.14);
+  }
+  .insta__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  /* ---------- Texto ---------- */
+  .insta__title {
+    margin-top: 1.25rem;
+    color: var(--white);
+  }
+  .insta__title em {
+    color: var(--lilac-300);
+  }
+  .insta__lead {
+    margin-top: 1.5rem;
+    max-width: 32rem;
+  }
+  .insta__perks {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 2rem;
+  }
+  .insta__perks li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-weight: 600;
+    color: rgb(242 234 253 / 0.88);
+  }
+  .insta__perks strong {
+    color: var(--lime-300);
+  }
+  .perk__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: rgb(205 178 242 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(205 178 242 / 0.16);
+    color: var(--lime-400);
+  }
+  .perk__icon :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .insta__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+  }
+  .insta__tags li {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgb(185 228 90 / 0.12);
+    color: var(--lime-300);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+  }
+  .insta__ctas {
+    margin-top: 2.25rem;
+  }
+
+  /* ---------- Palco ---------- */
+  .insta__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 640px;
+  }
+
+  /* Celular */
+  .phone {
+    --pw: 300px;
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: var(--pw);
+    aspect-ratio: 9 / 18.5;
+    padding: 12px;
+    border-radius: 48px;
+    background: linear-gradient(150deg, #3a2350, #120818 60%);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(255 255 255 / 0.12),
+      0 0 0 1px rgb(0 0 0 / 0.6),
+      0 60px 100px -40px rgb(0 0 0 / 0.85),
+      0 30px 60px -30px rgb(98 36 135 / 0.6);
+    text-decoration: none;
+    margin-left: 26%;
+    transform: rotate(-4deg);
+    transition: transform 0.8s var(--ease-out);
+    --focus: var(--lime-400);
+  }
+  .phone:hover {
+    transform: rotate(-2deg) translateY(-8px);
+  }
+  .phone:focus-visible {
+    outline-offset: 6px;
+    border-radius: 48px;
+  }
+  .phone__notch {
+    position: absolute;
+    z-index: 3;
+    top: 22px;
+    left: 50%;
+    width: 86px;
+    height: 24px;
+    margin-left: -43px;
+    border-radius: 999px;
+    background: #07030a;
+  }
+  .phone__screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    padding: 52px 14px 14px;
+    border-radius: 37px;
+    background: #ffffff;
+    color: #1b0f24;
+  }
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .profile__avatar {
+    flex: none;
+    width: 62px;
+    height: 62px;
+    padding: 3px;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, #b9e45a, #7e35ab, #cdb2f2, #b9e45a);
+  }
+  .profile__avatar-inner {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #5a1880;
+    box-shadow: 0 0 0 3px #fff;
+  }
+  .profile__avatar-inner :global(.profile__mark) {
+    width: 70%;
+    height: auto;
+  }
+  .profile__id {
+    display: grid;
+    line-height: 1.2;
+  }
+  .profile__handle {
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+  .profile__name {
+    font-size: 0.8rem;
+    color: #6b5d77;
+  }
+  .profile__bio {
+    display: grid;
+    gap: 0.1rem;
+    margin-top: 0.75rem;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: #3d3047;
+  }
+  .profile__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .profile__follow,
+  .profile__msg {
+    padding: 0.42rem 0;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  .profile__follow {
+    background: var(--acai-700);
+    color: #fff;
+  }
+  .profile__msg {
+    background: #f1ecf5;
+    color: #2b1d36;
+  }
+  .feed {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin: 0.85rem -14px 0;
+  }
+  .feed__tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--tint, #eee);
+  }
+  .feed__tile :global(picture) {
+    display: contents;
+  }
+  .feed__tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .feed__tile--contain :global(img) {
+    object-fit: contain;
+    transform: scale(1.25);
+    mix-blend-mode: multiply;
+  }
+  .feed__tile--contain[style*='#2b0f40'] :global(img) {
+    mix-blend-mode: normal;
+    transform: scale(1.05) translateY(6%);
+  }
+
+  /* Post flutuante */
+  .post {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    bottom: 0;
+    display: block;
+    width: 240px;
+    padding: 0.7rem;
+    border-radius: 22px;
+    background: rgb(255 255 255 / 0.96);
+    color: #1b0f24;
+    text-decoration: none;
+    box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.75);
+    transform: rotate(5deg);
+    transition: transform 0.7s var(--ease-out);
+    animation: float 8s ease-in-out -2s infinite;
+    --rot: 5deg;
+    --float-y: -10px;
+    --focus: var(--lime-400);
+  }
+  .post:hover {
+    animation-play-state: paused;
+  }
+  .post__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.1rem 0.2rem 0.55rem;
+  }
+  .post__avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #5a1880;
+  }
+  .post__avatar :global(.post__mark) {
+    width: 70%;
+    height: auto;
+  }
+  .post__user {
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .post__place {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: #6b5d77;
+  }
+  .post__media {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .post__media :global(picture) {
+    display: contents;
+  }
+  .post__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .post:hover .post__media :global(img) {
+    transform: scale(1.05);
+  }
+  .post__bar {
+    display: flex;
+    gap: 0.7rem;
+    padding: 0.6rem 0.2rem 0.3rem;
+    color: #1b0f24;
+  }
+  .post__bar svg {
+    width: 21px;
+    height: 21px;
+  }
+  .post__heart {
+    fill: #e0245e;
+  }
+  .post__caption {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding: 0 0.2rem 0.15rem;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: #3d3047;
+  }
+  .post__tags {
+    color: var(--acai-600);
+    font-weight: 700;
+  }
+
+  .float-chip {
+    position: absolute;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6);
+    animation: float 7s ease-in-out infinite;
+  }
+  .float-chip--tag {
+    right: 2%;
+    top: 12%;
+    padding: 0.6rem 1rem;
+    background: var(--lime-400);
+    color: var(--acai-950);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    --rot: 6deg;
+  }
+  .float-chip--heart {
+    right: 8%;
+    bottom: 20%;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    background: var(--white);
+    animation-delay: -3s;
+    --rot: -10deg;
+  }
+  .float-chip--heart svg {
+    width: 28px;
+    height: 28px;
+    fill: #e0245e;
+  }
+
+  @media (max-width: 960px) {
+    .insta__grid {
+      grid-template-columns: 1fr;
+    }
+    .insta__stage {
+      min-height: 600px;
+    }
+    .phone {
+      margin-left: 18%;
+    }
+    .post {
+      left: 4%;
+    }
+  }
+  @media (max-width: 520px) {
+    .insta__stage {
+      min-height: 560px;
+      margin-inline: -0.5rem;
+    }
+    .phone {
+      --pw: 240px;
+      margin-left: 22%;
+      border-radius: 42px;
+    }
+    .phone__screen {
+      border-radius: 32px;
+      padding-top: 46px;
+    }
+    .post {
+      width: 158px;
+      left: -1%;
+      bottom: -2%;
+      padding: 0.5rem;
+      border-radius: 18px;
+    }
+    .post__place {
+      display: none;
+    }
+    .post__media {
+      border-radius: 11px;
+    }
+    .post__caption {
+      -webkit-line-clamp: 2;
+    }
+    .float-chip--tag {
+      right: 0;
+      top: 4%;
+    }
+    .float-chip--heart {
+      right: 2%;
+      bottom: 14%;
+      width: 50px;
+      height: 50px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post,
+    .float-chip {
+      animation: none;
+    }
+  }
+</style>

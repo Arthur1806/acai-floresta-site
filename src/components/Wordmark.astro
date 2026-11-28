@@ -1,0 +1,36 @@
+---
+/**
+ * Assinatura tipográfica provisória da marca.
+ * SUBSTITUIR pela logo oficial quando o arquivo e a autorização de uso forem fornecidos
+ * (ex.: <img src="/marca/logo.svg" alt="Açaí Floresta" width="…" height="…" />).
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['wordmark', className]}>
+  <span class="wordmark__a">Açaí</span>
+  <span class="wordmark__f">Floresta</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32em;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .wordmark__a {
+    font-style: italic;
+    font-weight: 420;
+  }
+  .wordmark__f {
+    font-weight: 650;
+  }
+</style>

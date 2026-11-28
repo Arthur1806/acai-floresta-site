@@ -1,0 +1,21 @@
+---
+/** Símbolo oficial da Açaí Floresta (folhas + frutos), vetorizado a partir da logo fornecida. */
+interface Props {
+  class?: string;
+  title?: string;
+}
+const { class: className, title } = Astro.props;
+---
+
+<svg class={className} viewBox="120 100 660 690" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} focusable="false">
+  {title && <title>{title}</title>}
+
+  <g fill="#fff" stroke="#fff" stroke-width="70" stroke-linejoin="miter" stroke-miterlimit="3">
+    <path d="M398 186 C 312 272, 312 432, 458 574 C 522 460, 518 290, 398 186 Z"/><path d="M482 572 C 508 448, 620 394, 724 392 C 706 502, 612 576, 482 572 Z"/><path d="M190 520 C 250 482, 382 480, 432 578 C 360 628, 238 616, 190 520 Z"/>
+  </g>
+  <path fill="#fff" d="M420 560 L 500 560 L 530 610 L 430 640 Z"/>
+  <g fill="#fff"><circle cx="470" cy="617" r="52"/><circle cx="545" cy="618" r="50"/><circle cx="416" cy="673" r="54"/><circle cx="513" cy="695" r="58"/></g>
+  <path fill="#0b6631" d="M398 186 C 312 272, 312 432, 458 574 C 522 460, 518 290, 398 186 Z"/><path fill="#93c562" d="M482 572 C 508 448, 620 394, 724 392 C 706 502, 612 576, 482 572 Z"/><path fill="#2f9e3a" d="M190 520 C 250 482, 382 480, 432 578 C 360 628, 238 616, 190 520 Z"/>
+  <g fill="#651c63"><circle cx="470" cy="617" r="32"/><circle cx="545" cy="618" r="30"/><circle cx="416" cy="673" r="34"/><circle cx="513" cy="695" r="38"/></g>
+  <g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"><circle cx="466" cy="612" r="4"/><circle cx="540" cy="632" r="4"/><circle cx="431" cy="670" r="4"/><circle cx="517" cy="698" r="4"/></g>
+</svg>

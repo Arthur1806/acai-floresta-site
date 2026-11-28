@@ -1,0 +1,590 @@
+---
+import { site } from '../data/site';
+import { Picture } from 'astro:assets';
+import copoFinal from '../assets/fotos/hero-copo-final.webp';
+import copoInicio from '../assets/fotos/hero-copo-inicio.webp';
+import Decor from './Decor.astro';
+import Icon from './Icon.astro';
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<section id="inicio" class="hero theme-dark grain" aria-labelledby="hero-title" data-parallax>
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__glow hero__glow--a"></div>
+    <div class="hero__glow hero__glow--b"></div>
+    <svg class="hero__blob" viewBox="0 0 600 600">
+      <path
+        fill="currentColor"
+        d="M421 82c62 38 111 104 118 176 7 73-27 151-85 205-59 54-142 84-221 70-79-15-153-74-178-148-25-75-1-165 52-228C160 94 243 58 316 55c35-2 73 8 105 27Z"
+      ></path>
+    </svg>
+  </div>
+
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow" data-reveal>303 Norte · Brasília · Desde {site.since}</p>
+      <h1 id="hero-title" class="display hero__title">
+        O açaí como ele <em>deve ser.</em>
+      </h1>
+      <p class="lead hero__lead muted-dark" data-reveal style="--reveal-delay:160">
+        Alta concentração de fruto, controle rigoroso de qualidade e aquela cremosidade que só o açaí de verdade tem.
+        Peça agora e sinta o sabor original.
+      </p>
+      <div class="hero__ctas" data-reveal style="--reveal-delay:240">
+        <a class="btn" href={site.links.ifood} target="_blank" rel="noopener">
+          <Icon name="bag" />
+          Pedir no iFood
+          <span class="sr-only">(abre em nova aba)</span>
+        </a>
+        <a class="btn btn--ghost" href={site.contact.whatsappUrl} target="_blank" rel="noopener">
+          <Icon name="chat" />
+          Pedir pelo WhatsApp
+          <span class="sr-only">(abre em nova aba)</span>
+        </a>
+      </div>
+      <ul role="list" class="hero__trust" data-reveal style="--reveal-delay:320">
+        <li><Icon name="shield" /> Origem e qualidade comprovadas</li>
+        <li><Icon name="paw" /> Pet friendly</li>
+      </ul>
+    </div>
+
+    <!--
+      Decide antes de pintar o palco se o vídeo de abertura roda (sem movimento reduzido,
+      sem economia de dados, com WebGL). Sem isso, aparece direto o quadro final (foto).
+      Se o script principal não assumir em 4 s, volta para a foto: ela nunca fica escondida.
+    -->
+    <script is:inline>
+      (function () {
+        try {
+          var d = document.documentElement;
+          var c = navigator.connection;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+          if (!('WebGLRenderingContext' in window)) return;
+          d.classList.add('hero-video');
+          setTimeout(function () {
+            var s = document.querySelector('.hero__stage');
+            if (s && !s.dataset.video) d.classList.remove('hero-video');
+          }, 4000);
+        } catch (e) {}
+      })();
+    </script>
+
+    <div class="hero__stage">
+      <div class="hero__ring" aria-hidden="true"></div>
+
+
+      <!--
+        Copo: o vídeo toca uma vez e congela no último quadro. A foto (.hero-cup) é
+        exatamente esse último quadro, então a troca vídeo → foto é invisível.
+        O efeito de inclinar com o mouse só liga depois que o vídeo termina.
+      -->
+      <div class="layer layer--cup" style="--depth:1">
+        <div class="tilt">
+          <div class="hero-media">
+            <Picture
+              src={copoFinal}
+              alt="Copo de açaí da Açaí Floresta com a logo da marca, coberto de açaí e leite condensado escorrendo, suspenso sobre respingos e pedaços de açaí"
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              widths={[400, 540, 720]}
+              sizes="(max-width: 520px) 74vw, (max-width: 960px) 350px, 480px"
+              loading="eager"
+              decoding="async"
+              class="hero-cup"
+            />
+            <div class="hero-video" aria-hidden="true" data-hero-video data-src={`${baseUrl}videos/acai-copo-explosao.mp4`} data-src-mobile={`${baseUrl}videos/acai-copo-explosao-mobile.mp4`}>
+              <Picture
+                src={copoInicio}
+                alt=""
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[400, 540]}
+                sizes="(max-width: 520px) 74vw, (max-width: 960px) 350px, 480px"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="hero-video__poster"
+              />
+              <canvas class="hero-video__canvas" width="540" height="960"></canvas>
+              <video class="hero-video__src" muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer layer--chip" style="--depth:1.5" aria-hidden="true">
+        <div class="float" style="--dur:7s; --delay:-2s; --float-y:-10px">
+          <span class="hero-chip"><Icon name="leaf" /> {site.taglines.authenticity}</span>
+        </div>
+      </div>
+
+      <div class="layer bit bit--leaf1" style="--depth:1.6">
+        <div class="float" style="--dur:9s; --rot:-24deg; --float-r:6deg"><Decor kind="leaf" id="h-leaf1" /></div>
+      </div>
+      <div class="layer bit bit--leaf2" style="--depth:-0.9">
+        <div class="float" style="--dur:10s; --delay:-3s; --rot:150deg; --float-r:-5deg"><Decor kind="leaf" id="h-leaf2" /></div>
+      </div>
+      <div class="layer bit bit--berries" style="--depth:1.3">
+        <div class="float" style="--dur:7s; --delay:-1s; --rot:12deg"><Decor kind="berries" id="h-berries" /></div>
+      </div>
+      <div class="layer bit bit--berry1" style="--depth:2">
+        <div class="float" style="--dur:5.5s; --delay:-2s"><Decor kind="berry" id="h-b1" /></div>
+      </div>
+      <div class="layer bit bit--berry2" style="--depth:-1.2">
+        <div class="float" style="--dur:6s; --delay:-3s"><Decor kind="berry" id="h-b2" /></div>
+      </div>
+      <div class="layer bit bit--straw" style="--depth:1.8">
+        <div class="float" style="--dur:8s; --delay:-5s; --rot:-18deg; --float-r:-4deg"><Decor kind="strawberry" id="h-straw" /></div>
+      </div>
+    </div>
+  </div>
+
+  <a class="hero__scroll" href="#sobre">
+    <span>Conheça a Floresta</span>
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(7.5rem, 6rem + 6vw, 10rem);
+    padding-bottom: clamp(4.5rem, 3rem + 5vw, 7rem);
+    min-height: min(100svh, 1000px);
+    background:
+      radial-gradient(90% 70% at 85% 30%, rgb(98 36 135 / 0.55), transparent 65%),
+      radial-gradient(60% 60% at 0% 100%, rgb(31 90 44 / 0.28), transparent 70%),
+      linear-gradient(180deg, var(--acai-975) 0%, var(--acai-950) 55%, var(--acai-900) 100%);
+    isolation: isolate;
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hero__glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+  }
+  .hero__glow--a {
+    width: 46vw;
+    height: 46vw;
+    max-width: 720px;
+    max-height: 720px;
+    right: -8vw;
+    top: 8%;
+    background: rgb(160 100 207 / 0.32);
+  }
+  .hero__glow--b {
+    width: 26vw;
+    height: 26vw;
+    left: 34%;
+    bottom: -10%;
+    background: rgb(185 228 90 / 0.1);
+  }
+  .hero__blob {
+    position: absolute;
+    right: -6%;
+    top: 10%;
+    width: min(62vw, 860px);
+    color: rgb(126 53 171 / 0.22);
+    animation: spin 90s linear infinite;
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+  .hero__copy {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+  }
+  .hero__title {
+    margin-top: 1.4rem;
+    color: var(--white);
+  }
+  /* Sem opacidade 0 no título (maior elemento visível): só um leve deslize, para não atrasar o LCP. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__title {
+      animation: titleRise 1.1s var(--ease-out) both;
+    }
+  }
+  @keyframes titleRise {
+    from {
+      transform: translate3d(0, 18px, 0);
+    }
+  }
+  .hero__title em {
+    color: var(--lilac-300);
+  }
+  .hero__lead {
+    margin-top: 1.6rem;
+    max-width: 34rem;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.25rem;
+  }
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    margin-top: 2.25rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: rgb(242 234 253 / 0.8);
+  }
+  .hero__trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hero__trust :global(svg) {
+    width: 20px;
+    height: 20px;
+    color: var(--lime-400);
+  }
+
+  /* ---------- Palco dos potes ---------- */
+  .hero__stage {
+    --px: 0;
+    --py: 0;
+    position: relative;
+    aspect-ratio: 1 / 0.95;
+    width: 100%;
+    max-width: 700px;
+    margin-inline: auto;
+  }
+  .hero__ring {
+    position: absolute;
+    inset: 8% 6% 4%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, rgb(205 178 242 / 0.22), rgb(126 53 171 / 0.1) 45%, transparent 68%);
+  }
+  .hero__ring::after {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    border: 1px solid rgb(205 178 242 / 0.16);
+  }
+  .layer {
+    position: absolute;
+    transform: translate3d(calc(var(--px) * var(--depth) * 18px), calc(var(--py) * var(--depth) * 14px), 0);
+    transition: transform 0.9s var(--ease-out);
+    will-change: transform;
+  }
+  .float {
+    animation: float var(--dur, 7s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    transform: rotate(var(--rot, 0deg));
+  }
+  :global(.art) {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* Quadro do vídeo (9:16): mais alto que o palco; as bordas já vêm esmaecidas no próprio vídeo. */
+  .layer--cup {
+    z-index: 3;
+    width: 80%;
+    left: 10%;
+    top: -27%;
+  }
+  .tilt {
+    transform: perspective(1000px) rotateY(calc(var(--px) * 10deg)) rotateX(calc(var(--py) * -7deg));
+    transition: transform 0.9s var(--ease-out);
+    transform-style: preserve-3d;
+  }
+  .hero-media {
+    position: relative;
+    aspect-ratio: 9 / 16;
+  }
+  .hero-media :global(picture) {
+    display: contents;
+  }
+  .hero-media :global(.hero-cup),
+  .hero-video,
+  .hero-video :global(.hero-video__poster),
+  .hero-video__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-video {
+    display: none;
+  }
+  .hero-video__canvas {
+    opacity: 0;
+  }
+  .hero-video__src {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Com vídeo: mostra o 1º quadro (pôster) e depois o canvas; a foto final espera escondida. */
+  :global(html.hero-video) .hero-video {
+    display: block;
+  }
+  :global(html.hero-video) .hero-media :global(.hero-cup) {
+    opacity: 0;
+  }
+  .hero__stage[data-video='playing'] .hero-video__canvas {
+    opacity: 1;
+  }
+  .hero__stage[data-video='playing'] .hero-video :global(.hero-video__poster) {
+    opacity: 0;
+  }
+  :global(html.hero-video) .hero__stage:is([data-video='done'], [data-video='fallback']) .hero-media :global(.hero-cup) {
+    opacity: 1;
+  }
+  .hero__stage:is([data-video='done'], [data-video='fallback']) .hero-video {
+    display: none;
+  }
+  /* Enquanto o vídeo não termina, nada se mexe com o mouse. */
+  :global(html.hero-video) .hero__stage:not([data-video='done']):not([data-video='fallback']) :is(.layer, .tilt) {
+    transform: none;
+  }
+  .hero__floor {
+    position: absolute;
+    z-index: 2;
+    left: 26%;
+    right: 26%;
+    bottom: 4%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+    filter: blur(6px);
+    animation: floorPulse 6.5s ease-in-out infinite;
+  }
+  @keyframes floorPulse {
+    0%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0.9;
+    }
+    50% {
+      transform: scaleX(0.84);
+      opacity: 0.6;
+    }
+  }
+  /* Selo no canto inferior direito, área livre da foto (não cobre o copo). */
+  .layer--chip {
+    z-index: 5;
+    right: -4%;
+    bottom: -2%;
+  }
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.18),
+      0 20px 40px -20px rgb(0 0 0 / 0.6);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem);
+    white-space: nowrap;
+  }
+  .hero-chip :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--lime-400);
+  }
+  /* Elementos decorativos ficam atrás da foto para não cobrir nenhum detalhe dela. */
+  .bit {
+    z-index: 2;
+  }
+  .bit :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .bit--leaf1 {
+    width: 17%;
+    left: 2%;
+    top: 30%;
+  }
+  .bit--leaf2 {
+    z-index: 0;
+    width: 15%;
+    right: 2%;
+    top: 4%;
+    filter: blur(2px);
+    opacity: 0.8;
+  }
+  .bit--berries {
+    width: 12%;
+    right: 0;
+    bottom: 22%;
+  }
+  .bit--berry1 {
+    width: 5.5%;
+    left: 12%;
+    top: 10%;
+  }
+  .bit--berry2 {
+    z-index: 0;
+    width: 5%;
+    right: 20%;
+    top: 0;
+    filter: blur(1.5px);
+    opacity: 0.7;
+  }
+  .bit--straw {
+    width: 8%;
+    right: 8%;
+    bottom: 6%;
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(242 234 253 / 0.65);
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 0.25rem 0.5rem;
+  }
+  .hero__scroll:hover {
+    color: var(--white);
+  }
+  .hero__scroll-line {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(to bottom, currentColor, transparent);
+    transform-origin: top;
+    animation: scrollLine 2.4s var(--ease-soft) infinite;
+  }
+  @keyframes scrollLine {
+    0% {
+      transform: scaleY(0);
+      opacity: 1;
+    }
+    60% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero {
+      min-height: 0;
+      padding-top: clamp(5.75rem, 4.75rem + 4vw, 8rem);
+    }
+    /* No celular: título → foto → texto e botões (o produto aparece logo de cara). */
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .hero__copy {
+      display: contents;
+    }
+    .hero__copy > * {
+      position: relative;
+      z-index: 2;
+    }
+    .hero__stage {
+      order: 1;
+      width: min(100%, 440px);
+      margin-top: 1.5rem;
+      /* O quadro do vídeo passa da base do palco (poça de açaí): reserva esse espaço. */
+      margin-bottom: 18%;
+    }
+    .layer--cup {
+      width: 78%;
+      left: 11%;
+      top: -12%;
+    }
+    .hero__lead,
+    .hero__ctas,
+    .hero__trust {
+      order: 2;
+    }
+    .hero__lead {
+      margin-top: 1.25rem;
+    }
+    .hero__ctas {
+      margin-top: 1.5rem;
+    }
+    .hero__trust {
+      margin-top: 1.5rem;
+    }
+    .hero__scroll {
+      display: none;
+    }
+    /* No celular o selo vai para o espaço livre acima do copo (não cobre a logo). */
+    .layer--chip {
+      right: -2%;
+      top: 0;
+      bottom: auto;
+    }
+  }
+  @media (max-width: 520px) {
+    .hero__stage {
+      width: min(86%, 320px);
+    }
+    .hero__lead {
+      font-size: 1.02rem;
+    }
+    .hero__ctas {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+    }
+    .hero__ctas .btn {
+      width: 100%;
+    }
+    .hero-chip {
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .float,
+    .hero__blob,
+    .hero__scroll-line,
+    .hero__floor {
+      animation: none;
+    }
+    .tilt {
+      transform: none;
+      transition: none;
+    }
+    .layer {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

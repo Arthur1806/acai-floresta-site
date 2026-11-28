@@ -1,0 +1,669 @@
+---
+import { Picture } from 'astro:assets';
+import { site } from '../data/site';
+import { flavors } from '../data/menu';
+import Icon from './Icon.astro';
+
+// O anel 3D precisa de cartões suficientes para fechar o círculo: repetimos os sabores.
+const REPEAT = 3;
+const cards = Array.from({ length: REPEAT }, (_, r) => flavors.map((f) => ({ ...f, dup: r > 0 }))).flat();
+---
+
+<section id="sabores" class="section flavors theme-light" aria-labelledby="sabores-title">
+  <div class="container">
+    <header class="flavors__head">
+      <div>
+        <p class="eyebrow" data-reveal>No cardápio</p>
+        <h2 id="sabores-title" class="h2 flavors__title" data-reveal style="--reveal-delay:80">
+          Escolha o seu <em>sabor.</em>
+        </h2>
+      </div>
+      <p class="lead muted-light flavors__lead" data-reveal style="--reveal-delay:160">
+        Do açaí puro aos casadinhos meio a meio com cremes. Gire a vitrine e escolha o seu: todos prontos para pedir.
+      </p>
+    </header>
+  </div>
+
+  <div class="ring3d" data-ring style={`--n:${cards.length}`}>
+    <div
+      class="ring3d__scene"
+      data-ring-scene
+      tabindex="0"
+      role="region"
+      aria-roledescription="carrossel"
+      aria-label="Vitrine de sabores. Arraste ou use as setas do teclado para girar."
+    >
+      <div class="ring3d__ring" data-ring-track>
+        {
+          cards.map((f, i) => (
+            <div class="rcard" data-card data-name={f.name} style={`--i:${i}; --tint:${f.tint}; --swatch:${f.swatch}`} aria-hidden={f.dup ? 'true' : undefined}>
+              <a
+                class="rcard__face rcard__face--front"
+                href={site.links.ifood}
+                target="_blank"
+                rel="noopener"
+                tabindex={f.dup ? -1 : undefined}
+                draggable="false"
+              >
+                <span class="rcard__media">
+                  <Picture
+                    src={f.image}
+                    alt={f.dup ? '' : f.alt}
+                    formats={['avif', 'webp']}
+                    fallbackFormat="webp"
+                    widths={[300, 450, 600]}
+                    sizes="(max-width: 640px) 220px, 320px"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    class="rcard__img"
+                  />
+                </span>
+                <span class="rcard__info">
+                  <span class="rcard__meta">
+                    <span class="rcard__dots" aria-hidden="true">
+                      <span class="dot dot--acai" />
+                      {f.id !== 'tradicional' && <span class="dot dot--swatch" />}
+                    </span>
+                    {f.kicker}
+                  </span>
+                  <span class="rcard__name">{f.name}</span>
+                  <span class="rcard__cta">
+                    Pedir no iFood <Icon name="arrow-up-right" />
+                  </span>
+                </span>
+                <span class="sr-only"> (abre o iFood em nova aba)</span>
+              </a>
+              <span class="rcard__face rcard__face--back" aria-hidden="true">
+                <span class="rcard__media">
+                  <Picture src={f.image} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[300]} sizes="220px" loading="lazy" decoding="async" draggable="false" class="rcard__img" />
+                </span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div class="ring3d__floor" aria-hidden="true"></div>
+
+    <div class="ring3d__controls">
+      <button type="button" class="ring3d__btn" data-ring-prev aria-label="Sabor anterior">
+        <Icon name="arrow" class="ring3d__btn-icon ring3d__btn-icon--prev" />
+      </button>
+      <p class="ring3d__hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9" /><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2" /></svg>
+        Arraste para girar
+      </p>
+      <button type="button" class="ring3d__btn" data-ring-next aria-label="Próximo sabor">
+        <Icon name="arrow" class="ring3d__btn-icon" />
+      </button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-ring-live></p>
+  </div>
+
+  <div class="container">
+    <p class="flavors__note" data-reveal>
+      <Icon name="bag" />
+      <span>Toque em um sabor para pedir. Tamanhos, preços e acompanhamentos atualizados no <a href={site.links.ifood} target="_blank" rel="noopener">cardápio do iFood<span class="sr-only"> (abre em nova aba)</span></a>.</span>
+    </p>
+  </div>
+</section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /*
+   * Anel 3D de sabores. Para ficar fluido, cada quadro muda só UMA propriedade
+   * (o transform do anel): os cartões são rasterizados uma vez e a GPU apenas os gira.
+   * Nada de variáveis CSS por cartão a cada quadro (isso forçava redesenhar as 15 fotos).
+   * A física usa o tempo real entre quadros, então gira igual em telas de 60, 90 ou 120 Hz.
+   */
+  document.querySelectorAll<HTMLElement>('[data-ring]').forEach((root) => {
+    const scene = root.querySelector<HTMLElement>('[data-ring-scene]')!;
+    const track = root.querySelector<HTMLElement>('[data-ring-track]')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const live = root.querySelector<HTMLElement>('[data-ring-live]');
+    const N = cards.length;
+    const step = 360 / N;
+
+    const DRAG = 0.22; // graus por pixel arrastado
+    const AUTO = 3.6; // giro automático (graus por segundo)
+    const FRICTION = 0.0045; // fração de velocidade perdida por ms
+    const SNAP = 0.0095; // rapidez do encaixe (por ms)
+
+    let radius = 620;
+    let angle = 0; // rotação atual do anel (graus)
+    let velocity = 0; // graus por ms
+    let target: number | null = null; // ângulo de encaixe
+    let dragging = false;
+    let axis: 'x' | 'y' | null = null;
+    let hovering = false;
+    let focused = false;
+    let visible = false;
+    let lastInteraction = 0;
+    let moved = 0;
+    let startX = 0;
+    let startY = 0;
+    let startAngle = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let lastFrame = 0;
+    let raf = 0;
+    let front = -1;
+    const back: boolean[] = new Array(N).fill(false);
+
+    const layout = () => {
+      const w = cards[0].offsetWidth || 300;
+      radius = Math.round((w / 2 / Math.tan(Math.PI / N)) * 1.1);
+      root.style.setProperty('--radius', `${radius}px`);
+    };
+
+    const frontIndex = () => {
+      const a = ((-angle % 360) + 360) % 360;
+      return Math.round(a / step) % N;
+    };
+
+    const render = () => {
+      track.style.transform = `translate3d(0,0,${-radius}px) rotateY(${angle.toFixed(3)}deg)`;
+      // Classes só mudam quando o estado muda de fato (raramente), não a cada quadro.
+      const f = frontIndex();
+      if (f !== front) {
+        if (front >= 0) cards[front].classList.remove('is-front');
+        cards[f].classList.add('is-front');
+        front = f;
+      }
+      for (let i = 0; i < N; i++) {
+        const rel = (angle + i * step) * (Math.PI / 180);
+        const b = Math.cos(rel) < 0;
+        if (b !== back[i]) {
+          back[i] = b;
+          cards[i].classList.toggle('is-back', b);
+        }
+      }
+    };
+
+    const announce = () => {
+      const name = cards[frontIndex()].dataset.name;
+      if (live && name) live.textContent = `Sabor em destaque: ${name}`;
+    };
+
+    const snapTo = (a: number) => {
+      target = a;
+      velocity = 0;
+      if (reduce.matches) {
+        angle = a;
+        target = null;
+        render();
+        announce();
+      }
+      kick();
+    };
+    const nearestSnap = (a: number) => Math.round(a / step) * step;
+    const go = (dir: number) => {
+      lastInteraction = performance.now();
+      snapTo(nearestSnap(target ?? angle) - dir * step);
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = Math.min(64, Math.max(1, now - (lastFrame || now - 16.7)));
+      lastFrame = now;
+      let active = dragging;
+      if (!dragging) {
+        if (target !== null) {
+          const d = target - angle;
+          if (Math.abs(d) < 0.02) {
+            angle = target;
+            target = null;
+            announce();
+          } else {
+            angle += d * (1 - Math.exp(-SNAP * dt));
+          }
+          active = true;
+        } else if (Math.abs(velocity) > 0.0008) {
+          angle += velocity * dt;
+          velocity *= Math.exp(-FRICTION * dt);
+          active = true;
+          if (Math.abs(velocity) <= 0.006) {
+            // Encaixa no cartão mais próximo do ponto onde a inércia pararia.
+            target = nearestSnap(angle + velocity / FRICTION);
+            velocity = 0;
+          }
+        } else if (!reduce.matches && !hovering && !focused && now - lastInteraction > 2500) {
+          angle -= (AUTO / 1000) * dt;
+          active = true;
+        }
+      }
+      render();
+      if (active && visible) kick();
+      else lastFrame = 0;
+    };
+    const kick = () => {
+      if (!raf && visible) raf = requestAnimationFrame(tick);
+    };
+
+    // Arrastar (mouse e toque). No toque, gesto vertical continua rolando a página.
+    scene.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      axis = e.pointerType === 'mouse' ? 'x' : null;
+      moved = 0;
+      startX = lastX = e.clientX;
+      startY = e.clientY;
+      lastT = performance.now();
+      startAngle = angle;
+      target = null;
+      velocity = 0;
+      scene.classList.add('is-dragging');
+      kick();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!axis) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (axis === 'y') return endDrag(false);
+      }
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved > 4 && !scene.hasPointerCapture(e.pointerId)) {
+        try {
+          scene.setPointerCapture(e.pointerId);
+        } catch {
+          /* ignora */
+        }
+      }
+      angle = startAngle + dx * DRAG;
+      const now = performance.now();
+      const dt = Math.max(1, now - lastT);
+      const inst = ((e.clientX - lastX) * DRAG) / dt;
+      velocity = velocity * 0.6 + inst * 0.4; // suaviza o "arremesso"
+      lastX = e.clientX;
+      lastT = now;
+      kick();
+    });
+    const endDrag = (fling = true) => {
+      if (!dragging) return;
+      dragging = false;
+      lastInteraction = performance.now();
+      scene.classList.remove('is-dragging');
+      // Se o dedo parou antes de soltar, não há arremesso.
+      if (!fling || performance.now() - lastT > 90) velocity = 0;
+      velocity = Math.max(-1.6, Math.min(1.6, velocity));
+      if (reduce.matches || Math.abs(velocity) < 0.02) snapTo(nearestSnap(angle));
+      kick();
+    };
+    window.addEventListener('pointerup', () => endDrag());
+    window.addEventListener('pointercancel', () => endDrag(false));
+    // Um arrasto não deve abrir o link
+    scene.addEventListener(
+      'click',
+      (e) => {
+        if (moved > 6) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+    scene.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Teclado e botões
+    scene.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        go(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        go(-1);
+      }
+    });
+    root.querySelector('[data-ring-next]')?.addEventListener('click', () => go(1));
+    root.querySelector('[data-ring-prev]')?.addEventListener('click', () => go(-1));
+
+    // Ao focar um cartão com Tab, gira até ele
+    cards.forEach((card, i) => {
+      card.querySelector('a')?.addEventListener('focus', () => {
+        const want = -i * step;
+        const k = Math.round((angle - want) / 360);
+        snapTo(want + k * 360);
+      });
+    });
+
+    // Pausa ao passar o mouse/focar; pausa fora da tela
+    root.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') hovering = true;
+    });
+    root.addEventListener('pointerleave', () => {
+      hovering = false;
+      lastInteraction = performance.now();
+      kick();
+    });
+    root.addEventListener('focusin', () => (focused = true));
+    root.addEventListener('focusout', () => {
+      focused = false;
+      kick();
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) kick();
+    }).observe(root);
+
+    layout();
+    render();
+    let resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        layout();
+        render();
+      });
+    });
+  });
+</script>
+
+<style>
+  .flavors {
+    overflow: hidden;
+    background:
+      radial-gradient(45% 40% at 0% 0%, var(--lilac-100), transparent 70%),
+      radial-gradient(40% 40% at 100% 100%, rgb(185 228 90 / 0.18), transparent 70%),
+      var(--cream);
+  }
+  .flavors__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+  .flavors__title {
+    margin-top: 1.25rem;
+    color: var(--acai-900);
+  }
+  .flavors__title em {
+    color: var(--acai-600);
+  }
+  .flavors__lead {
+    max-width: 30rem;
+  }
+
+  /* ---------- Anel 3D ---------- */
+  .ring3d {
+    --card-w: clamp(220px, 23vw, 320px);
+    --card-h: calc(var(--card-w) * 0.98);
+    --radius: 620px;
+    position: relative;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+  .ring3d__scene {
+    /*
+     * --lift: espaço extra acima dos cartões. A máscara das bordas recorta tudo que sai da
+     * caixa da vitrine, e os cartões do fundo sobem por causa da perspectiva; esse respiro
+     * (com margem negativa, para não mudar o layout) evita o corte no topo deles.
+     */
+    --lift: calc(var(--card-h) * 0.45);
+    position: relative;
+    margin-top: calc(var(--lift) * -1);
+    height: calc(var(--card-h) * 1.55 + var(--lift));
+    perspective: 1700px;
+    perspective-origin: 50% calc(var(--lift) - var(--card-h) * 0.5425);
+    /* Os cartões laterais somem suavemente nas bordas da tela (efeito de profundidade). */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+  .ring3d__scene.is-dragging {
+    cursor: grabbing;
+  }
+  .ring3d__scene:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0 max(var(--gutter), calc((100% - var(--max)) / 2));
+    border-radius: var(--radius-l);
+    outline: 3px solid var(--acai-600);
+    outline-offset: 4px;
+    pointer-events: none;
+  }
+  .ring3d__ring {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--lift) + var(--card-h) * 0.32);
+    width: var(--card-w);
+    height: var(--card-h);
+    margin-left: calc(var(--card-w) / -2);
+    transform-style: preserve-3d;
+    transform: translate3d(0, 0, calc(var(--radius) * -1));
+    will-change: transform;
+  }
+  .rcard {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(calc(var(--i) * (360deg / var(--n)))) translateZ(var(--radius));
+  }
+  .rcard__face {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: 22px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--tint);
+    box-shadow: 0 30px 50px -30px rgb(33 12 48 / 0.6);
+    text-decoration: none;
+    color: var(--white);
+  }
+  .rcard__face--back {
+    transform: rotateY(180deg);
+  }
+  /* Verso fixo e escurecido: dá profundidade sem recalcular nada durante o giro. */
+  .rcard__face--back::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--acai-950);
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .rcard.is-back .rcard__face--front {
+    pointer-events: none;
+  }
+  .rcard__media {
+    position: absolute;
+    inset: 0 0 28% 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(70% 70% at 50% 45%, var(--white), transparent 75%);
+  }
+  .rcard__media :global(picture) {
+    display: contents;
+  }
+  .rcard__media :global(.rcard__img) {
+    width: 92%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .rcard.is-front .rcard__face--front:hover :global(.rcard__img) {
+    transform: scale(1.06) rotate(-2deg);
+  }
+  .rcard__info {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 0.25rem;
+    padding: 2.4rem 1.1rem 1.05rem;
+    background: linear-gradient(to top, rgb(22 9 32 / 0.96) 0%, rgb(33 12 48 / 0.88) 55%, transparent 100%);
+  }
+  .rcard__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--lime-300);
+  }
+  .rcard__dots {
+    display: inline-flex;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9);
+  }
+  .dot--acai {
+    background: var(--acai-600);
+  }
+  .dot--swatch {
+    margin-left: -4px;
+    background: var(--swatch);
+  }
+  .rcard__name {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rcard__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: rgb(242 234 253 / 0.85);
+  }
+  .rcard__cta :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .rcard__face--front:focus-visible {
+    outline: 3px solid var(--lime-400);
+    outline-offset: -3px;
+  }
+
+  .ring3d__floor {
+    position: relative;
+    z-index: -1;
+    width: min(78%, 1000px);
+    height: 70px;
+    margin: calc(var(--card-h) * -0.2) auto 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(74 26 107 / 0.28), transparent);
+    filter: blur(8px);
+  }
+
+  .ring3d__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .ring3d__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .ring3d__hint svg {
+    width: 20px;
+    height: 20px;
+    color: var(--acai-600);
+  }
+  .ring3d__btn {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--acai-700);
+    box-shadow:
+      inset 0 0 0 1px rgb(74 26 107 / 0.12),
+      0 10px 24px -14px rgb(74 26 107 / 0.6);
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      transform 0.3s var(--ease-out);
+  }
+  .ring3d__btn:hover {
+    background: var(--lilac-100);
+    transform: scale(1.06);
+  }
+  .ring3d__btn :global(.ring3d__btn-icon) {
+    width: 20px;
+    height: 20px;
+  }
+  .ring3d__btn :global(.ring3d__btn-icon--prev) {
+    transform: scaleX(-1);
+  }
+
+  .flavors__note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .flavors__note :global(svg) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--acai-600);
+  }
+  .flavors__note a {
+    font-weight: 700;
+    color: var(--acai-700);
+  }
+
+  @media (max-width: 1020px) {
+    .flavors__head {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .ring3d {
+      --card-w: min(60vw, 236px);
+    }
+    .ring3d__scene {
+      height: calc(var(--card-h) * 1.32 + var(--lift));
+      perspective: 1000px;
+      perspective-origin: 50% calc(var(--lift) - var(--card-h) * 0.264);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+    }
+    .ring3d__ring {
+      top: calc(var(--lift) + var(--card-h) * 0.16);
+    }
+    .ring3d__controls {
+      gap: 0.85rem;
+    }
+    .flavors__note {
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+</style>

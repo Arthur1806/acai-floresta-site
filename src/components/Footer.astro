@@ -1,0 +1,209 @@
+---
+import { fullAddress, nav, site } from '../data/site';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer theme-dark">
+  <div class="container">
+    <div class="footer__cta">
+      <p class="footer__big">Hoje é dia de <em>açaí.</em></p>
+      <a class="btn" href={site.links.ifood} target="_blank" rel="noopener">
+        <Icon name="bag" />
+        Fazer pedido agora
+        <span class="sr-only">no iFood (abre em nova aba)</span>
+      </a>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <Wordmark class="footer__wordmark" />
+        <p class="muted-dark">{site.taglines.authenticity}. {site.taglines.origin}. Desde {site.since} na 303 Norte, em Brasília.</p>
+      </div>
+
+      <nav class="footer__nav" aria-label="Rodapé">
+        <h2 class="footer__h">Navegue</h2>
+        <ul role="list" class="footer__links">
+          {
+            nav.map((n) => (
+              <li>
+                <a href={n.href}>{n.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="footer__h">Contato</h2>
+        <ul role="list" class="footer__links">
+          <li>
+            <a href={site.contact.whatsappUrl} target="_blank" rel="noopener">
+              <Icon name="chat" /> WhatsApp {site.contact.phoneDisplay}<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <a href={`tel:${site.contact.phoneE164}`}><Icon name="phone" /> Ligar {site.contact.phoneDisplay}</a>
+          </li>
+          <li>
+            <a href={site.contact.instagramUrl} target="_blank" rel="noopener">
+              <Icon name="camera" /> {site.contact.instagramHandle}<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <a href={site.links.ifood} target="_blank" rel="noopener">
+              <Icon name="bag" /> Pedir no iFood<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer__h">Endereço</h2>
+        <address class="footer__address">{fullAddress}</address>
+        <ul role="list" class="footer__links">
+          <li>
+            <a href={site.links.maps} target="_blank" rel="noopener">
+              <Icon name="pin" /> Ver no mapa<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <a href={site.links.googleReview} target="_blank" rel="noopener">
+              <Icon name="star" /> Avalie-nos no Google<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} {site.name}. Todos os direitos reservados.</p>
+      <a href="#inicio" class="footer__top">Voltar ao topo ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-top: clamp(4rem, 8vw, 7rem);
+    padding-bottom: 2rem;
+    background: var(--acai-975);
+    border-top: 1px solid rgb(205 178 242 / 0.1);
+  }
+  .footer__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+    border-bottom: 1px solid rgb(205 178 242 / 0.12);
+  }
+  .footer__big {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.4rem + 3.6vw, 4.6rem);
+    font-weight: 560;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--white);
+    max-width: 14ch;
+  }
+  .footer__big em {
+    font-weight: 440;
+    color: var(--lilac-300);
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr;
+    gap: 2.5rem;
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+  .footer__brand {
+    max-width: 22rem;
+  }
+  .footer__brand :global(.footer__wordmark) {
+    font-size: 2rem;
+    color: var(--white);
+  }
+  .footer__brand p {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+  .footer__h {
+    margin-bottom: 1rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lime-300);
+  }
+  .footer__links {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-block: 0.35rem;
+    color: rgb(242 234 253 / 0.82);
+    text-decoration: none;
+    font-size: 0.97rem;
+    transition: color 0.2s;
+  }
+  .footer__links a:hover {
+    color: var(--white);
+    text-decoration: underline;
+  }
+  .footer__links :global(svg) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--lilac-300);
+  }
+  .footer__address {
+    margin-bottom: 0.75rem;
+    font-style: normal;
+    font-size: 0.97rem;
+    color: rgb(242 234 253 / 0.82);
+  }
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(205 178 242 / 0.12);
+    font-size: var(--fs-small);
+    color: rgb(242 234 253 / 0.7);
+  }
+  .footer__top {
+    color: inherit;
+    text-decoration: none;
+  }
+  .footer__top:hover {
+    color: var(--white);
+    text-decoration: underline;
+  }
+  @media (max-width: 960px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .footer__nav .footer__links {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
+      row-gap: 0;
+    }
+    .footer__cta .btn {
+      width: 100%;
+    }
+  }
+</style>

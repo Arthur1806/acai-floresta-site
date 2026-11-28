@@ -1,0 +1,77 @@
+---
+import { site } from '../data/site';
+const words = [site.taglines.authenticity, 'Origem comprovada', `Desde ${site.since}`, '303 Norte', 'Cremoso de verdade', 'Pet friendly'];
+---
+
+<div class="marquee" role="region" aria-label="Destaques da Açaí Floresta">
+  <ul role="list" class="sr-only">
+    {words.map((w) => <li>{w}</li>)}
+  </ul>
+  <div class="marquee__track" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="marquee__group">
+          {words.map((w) => (
+            <span class="marquee__item">
+              {w}
+              <svg viewBox="0 0 20 20" class="marquee__dot">
+                <circle cx="10" cy="10" r="7" />
+                <circle cx="7.5" cy="7.5" r="1.8" fill="#fff" opacity=".7" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    background: var(--lime-400);
+    color: var(--acai-950);
+    padding-block: 1.05rem;
+    transform: rotate(-1.2deg);
+    margin-block: -1.4rem;
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee__group {
+    display: flex;
+    flex: none;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6rem;
+    padding-right: 1.6rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+    font-weight: 600;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .marquee__dot {
+    width: 0.8em;
+    height: 0.8em;
+    fill: var(--acai-700);
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none;
+    }
+  }
+</style>
